@@ -166,6 +166,14 @@ main{max-width:720px;margin:auto;padding:16px 16px 60px}
 .hbox h2{font-size:28px;margin-bottom:12px;color:var(--blue)}:root[data-theme=dark] .hbox h2{color:var(--sun)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hbox h2{color:var(--sun)}}
 .hl{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;margin:8px 0}.hl span{font-size:24px;line-height:1.2}.hl p{margin:0;font-size:16px}
 @keyframes up{from{transform:translateY(40px);opacity:0}}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpis div{background:var(--card);border-radius:18px;padding:12px 14px;box-shadow:0 3px 0 var(--line);display:grid}
+.kpis b{font-size:30px;color:var(--blue)}.kpis span{color:var(--mute);font-size:14px;font-weight:700}
+:root[data-theme=dark] .kpis b{color:var(--sun)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kpis b{color:var(--sun)}}
+.week{display:grid;gap:6px}.wd{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-weight:700;font-size:14px}
+.wb{position:relative;height:16px;background:var(--line);border-radius:8px;overflow:hidden}.wb i,.wb em{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
+.wb i{background:light-dark(#b9cdf5,#3a4f9a)}.wb em{background:var(--ok)}.wd small{text-align:right;color:var(--mute)}
+.cpy{width:100%;min-height:160px;margin-top:10px;font:14px/1.4 var(--fb);border-radius:14px;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
 #cf{z-index:30!important}
 </style>
 <canvas id="cf"></canvas>
@@ -534,7 +542,10 @@ function flushDing(){if(!pend.length)return;const list=pend;pend=[];const big=li
 
 function tick(){const t=new Date(),y=new Date(t);y.setDate(t.getDate()-1);const ts=dstr(t);if(S.last===ts)return;S.streak=S.last===dstr(y)?S.streak+1:1;S.last=ts;S.best=Math.max(S.best,S.streak);
  if([3,7,14,30,60,100].includes(S.streak))addDing(S.streak+" jours d'affilée !",S.streak>=14)}
-function gain(n){const before=rankOf(S.xp).r;S.xp+=n;const after=rankOf(S.xp).r;if(after!==before)addDing("Nouveau rang : "+after[1],after[0]>=1500);hud()}
+/* journal d'activité jour par jour (pour le bilan), 60 jours gardés */
+function dayLog(){S.log=S.log||{};const k=dstr(new Date());if(!S.log[k]){S.log[k]={q:0,g:0,xp:0};const ks=Object.keys(S.log);if(ks.length>60)ks.sort((a,b)=>new Date(a)-new Date(b)).slice(0,ks.length-60).forEach(x=>delete S.log[x])}return S.log[k]}
+function logAct(ok){const d=dayLog();d.q++;if(ok)d.g++}
+function gain(n){dayLog().xp+=n;const before=rankOf(S.xp).r;S.xp+=n;const after=rankOf(S.xp).r;if(after!==before)addDing("Nouveau rang : "+after[1],after[0]>=1500);hud()}
 function checkBadges(){const nw=[];for(const[id,name,f]of BADGES)if(!S.badges.includes(id)&&f(S)){S.badges.push(id);nw.push(name)}save();return nw}
 function rankOf(x){let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++)if(x>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}return{r,n}}
 function hud(){const{r,n}=rankOf(S.xp);$("cXp").textContent=S.xp+" XP";$("cStreak").textContent="Série "+S.streak+" j";
@@ -586,7 +597,7 @@ app.addEventListener("click",e=>{const b=e.target.closest(".qb");if(b)help(b.dat
 const KHELP={verbs:"verbs",phrasal:"phrasal",vocab:"vocab",phrases:"phrases"};
 /* ---------- Écrans ---------- */
 function home(){const last=S.ding.slice(-3).reverse();
- app.innerHTML=`<div class="toprow"><span class="hint">Choisis un thème</span>${qBtn("home")}</div><div class="hero">${HOME.map((h,i)=>`<button class="trk" data-t="${i}"><span class="big">${h.big}</span><span><h2>${h.name}</h2><small>${h.sub} · ${starSum(h.tr)}/${starMax(h.tr)} ★</small></span></button>`).join("")}</div>
+ app.innerHTML=`<div class="toprow"><button class="btn gh" id="bil" style="min-height:44px;padding:8px 16px">📊 Mon bilan</button>${qBtn("home")}</div><div class="hero">${HOME.map((h,i)=>`<button class="trk" data-t="${i}"><span class="big">${h.big}</span><span><h2>${h.name}</h2><small>${h.sub} · ${starSum(h.tr)}/${starMax(h.tr)} ★</small></span></button>`).join("")}</div>
  ${total()?`<button class="btn pk" id="rev" style="width:100%">Réviser mes erreurs (${total()})</button>`:""}
  <div class="dcard" id="dhome"><div class="dn f">${S.ding.length}</div><div><h3 class="f">« That's insane, Édouard! »</h3>
   <p>${S.ding.length?"Dernière : "+esc(last[0].r):"Tu n'en as pas encore. À toi de la décrocher !"}</p>
@@ -594,7 +605,7 @@ function home(){const last=S.ding.slice(-3).reverse();
  <h2 class="sec">Badges</h2><div class="badges">${BADGES.map(([id,n])=>`<span class="bdg ${S.badges.includes(id)?"on":""}">${n}</span>`).join("")}</div>
  <p class="note">Pour débloquer le niveau suivant, il te faut 2 étoiles (80 % de bonnes réponses). Les mots que tu rates reviennent plus souvent, et ceux que tu connais reviennent de plus en plus tard (1, 2, 4, 7 puis 15 jours). Un mot est « maîtrisé » quand tu l'as réussi 3 fois, à quelques jours d'écart. Ta progression est enregistrée sur ce téléphone.<br>Les listes suivent le programme du collège (niveau A2) puis celui du lycée, en commençant par les mots et les phrases de tous les jours.</p>`;
  app.querySelectorAll(".trk").forEach(b=>b.onclick=()=>HOME[+b.dataset.t].open());
- if($("rev"))$("rev").onclick=review;autoHelp("home");
+ if($("rev"))$("rev").onclick=review;$("bil").onclick=bilan;autoHelp("home");
 }
 const backOf=T=>T.parent==="vocab"?vocabHome:T.parent==="phrases"?phrasesHome:home;
 function tile(T,extra){const st=starSum([T]),mx=starMax([T]),all=T.data.flat(),m=mastered(T,all);
@@ -662,7 +673,7 @@ function flash(T,l){const items=pick(T,T.data[l],99);let i=0,known=0;
   <div class="row" style="margin-bottom:12px"><button class="spk" id="sp">Écouter</button></div>
   <div class="row"><button class="btn pk" id="no">À revoir</button><button class="btn" id="yes">Je savais</button></div>`;
   $("bk").onclick=()=>T===T_MY?myWords():levels(T);$("fc").onclick=()=>$("fc").classList.toggle("flip");$("sp").onclick=()=>say(spoken(T,it));
-  const nx=k=>{S.cards++;gain(k?2:1);learn(T,it,k);markWrong(T.id+l,idOf(T,it),k);if(k)known++;save();i++;draw()};
+  const nx=k=>{S.cards++;logAct(k);gain(k?2:1);learn(T,it,k);markWrong(T.id+l,idOf(T,it),k);if(k)known++;save();i++;draw()};
   $("yes").onclick=()=>nx(1);$("no").onclick=()=>nx(0)};
  draw()}
 
@@ -742,7 +753,7 @@ function run(cfg){
  const draw=()=>{if(i>=Q.length)return end();const{it,q}=Q[i];
   app.innerHTML=`<button class="back" id="bk">← Quitter</button><div class="prog"><i style="width:${i/Q.length*100}%"></i></div><div class="combo" id="cb">${combo>=3?"Combo x"+combo+" !":""}</div>${qHTML(q)}<div class="fb" id="fb"></div>`;
   $("bk").onclick=cfg.back;
-  bindQ(q,ok=>{let g=0;if(ok){good++;combo++;g=10+(combo>=3?5:0);xp+=g;gain(g);S.bestCombo=Math.max(S.bestCombo,combo)}else combo=0;
+  bindQ(q,ok=>{let g=0;logAct(ok);if(ok){good++;combo++;g=10+(combo>=3?5:0);xp+=g;gain(g);S.bestCombo=Math.max(S.bestCombo,combo)}else combo=0;
    cfg.answer&&cfg.answer(it,ok);save();
    const fb=$("fb");fb.className="fb "+(ok?"ok":"ko");
    fb.innerHTML=(ok?"Bravo ! +"+g+" XP":"Pas tout à fait…")+`<br>Réponse : <b>${esc(q.show)}</b>${q.expl?`<div class="expl">${esc(q.expl)}</div>`:""}<div class="row" style="margin-top:10px"><button class="spk" id="sp2">Écouter</button><button class="btn" id="nx">Suivant</button></div>`;
@@ -813,7 +824,7 @@ function chrono(T,l){if(!seen("chrono"))return help("chrono",()=>chrono(T,l));co
   <div class="q"><div class="lab">${esc(q.lab)}</div>${q.emo?`<div class="emo">${q.emo}</div>`:""}${q.big?`<div class="big f" style="${q.small?"font-size:clamp(20px,5.5vw,28px)":""}">${esc(q.big)}</div>`:""}</div><div class="ch">${q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
   $("bk").onclick=()=>{clearInterval(tm);levels(T)};
   app.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>{const ok=b.dataset.o===q.ans;b.classList.add(ok?"ok":"ko");
-   if(ok){score++;gain(5)}else{left=Math.max(0,left-3);app.querySelectorAll(".ch button").forEach(x=>{if(x.dataset.o===q.ans)x.classList.add("ok")})}
+   logAct(ok);if(ok){score++;gain(5)}else{left=Math.max(0,left-3);app.querySelectorAll(".ch button").forEach(x=>{if(x.dataset.o===q.ans)x.classList.add("ok")})}
    learn(T,q.v,ok);app.querySelectorAll(".ch button").forEach(x=>x.disabled=true);setTimeout(()=>left>0&&draw(),ok?250:900)})};
  const end=()=>{clearInterval(tm);tick();const prev=S.rec[key]||0,rec=score>prev;if(rec)S.rec[key]=score;if(rec&&score>=10)addDing("Record chrono : "+score+" en 60 secondes ("+T.name+")",score>=20);
   const nb=checkBadges();save();hud();if(rec&&score>=5&&!pend.length)confetti();
@@ -832,7 +843,7 @@ function memory(T,l){if(!seen("mem"))return help("mem",()=>memory(T,l));const it
  bs.forEach((b,j)=>{const c=cards[j];if(c.pic)b.classList.add("pic");b.onclick=()=>{if(lock||b.classList.contains("up")||b.classList.contains("done"))return;
   b.classList.add("up");open.push(j);if(!c.pic&&!/[^\x00-\x7F]/.test(c.c))say(c.c);
   if(open.length===2){moves++;const[a,z]=open;open=[];
-   if(cards[a].i===cards[z].i){found++;bs[a].classList.add("done");bs[z].classList.add("done");gain(3);learn(T,items[cards[a].i],true);
+   if(cards[a].i===cards[z].i){found++;logAct(true);bs[a].classList.add("done");bs[z].classList.add("done");gain(3);learn(T,items[cards[a].i],true);
     if(found===items.length){const s=Math.round((Date.now()-t0)/1000),rec=!S.rec[key]||s<S.rec[key];if(rec)S.rec[key]=s;tick();const nb=checkBadges();save();
      setTimeout(()=>{confetti();app.innerHTML=`<div class="res"><h2>${rec?"Nouveau record !":"Bravo !"}</h2><div class="s" style="color:var(--pink)">${s} s</div><p>${moves} coups · +${found*3} XP</p>${nb.map(n=>`<span class="new">Nouveau badge : ${esc(n)}</span>`).join("")}<div class="row" style="margin-top:20px"><button class="btn gh" id="a">Retour</button><button class="btn" id="b">Rejouer</button></div></div>`;
       $("a").onclick=()=>T===T_MY?myWords():levels(T);$("b").onclick=()=>memory(T,l);flushDing()},500)}}
@@ -848,11 +859,36 @@ function hangman(){if(!seen("hang"))return help("hang",hangman);const pool=[...T
   ${win||lose?`<div class="fb ${win?"ok":"ko"}" style="display:block">${win?"Gagné ! +10 XP":"Perdu… le mot était <b>"+esc(word)+"</b>"}<div class="row" style="margin-top:10px"><button class="spk" id="sp">Écouter</button><button class="btn" id="nx">Mot suivant</button></div></div>`
    :`<div class="kb">${"abcdefghijklmnopqrstuvwxyz".split("").map(c=>`<button data-c="${c}" ${got.has(c)?"disabled":""} class="${got.has(c)?(word.includes(c)?"ok":"ko"):""}">${c}</button>`).join("")}</div>`}`;
   $("bk").onclick=vocabHome;
-  if(win||lose){if(!draw.done){draw.done=1;learn(T,w,win);if(win){S.hang=(S.hang||0)+1;S.hangRun=(S.hangRun||0)+1;gain(10);if(S.hangRun%5===0)addDing(S.hangRun+" pendus gagnés d'affilée !",S.hangRun>=10)}else S.hangRun=0;tick();checkBadges();save()}
+  if(win||lose){if(!draw.done){draw.done=1;logAct(win);learn(T,w,win);if(win){S.hang=(S.hang||0)+1;S.hangRun=(S.hangRun||0)+1;gain(10);if(S.hangRun%5===0)addDing(S.hangRun+" pendus gagnés d'affilée !",S.hangRun>=10)}else S.hangRun=0;tick();checkBadges();save()}
    say(word);$("sp").onclick=()=>say(word);$("nx").onclick=hangman;flushDing();return}
   app.querySelectorAll(".kb button").forEach(b=>b.onclick=()=>{const c=b.dataset.c;got.add(c);if(!word.includes(c))lives--;draw()})};
  if(!pool.length){toast("Débloque des mots pour jouer");return vocabHome()}draw()}
 
+
+/* ---------- Mon bilan ---------- */
+const JOURS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+function last7(){const out=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const v=(S.log||{})[dstr(d)]||{q:0,g:0,xp:0};out.push({d,lab:i===0?"auj.":JOURS[d.getDay()],...v})}return out}
+function topLevel(T){let n=0;T.data.forEach((_,l)=>{if(unlocked(T,l))n=l});return T.lv[n]}
+function groupStats(h){const items=h.tr.reduce((a,T)=>a+T.data.flat().length,0),m=h.tr.reduce((a,T)=>a+mastered(T,T.data.flat()),0);return{items,m,st:starSum(h.tr),mx:starMax(h.tr)}}
+function toReview(){const out=[];for(const T of ALL)T.data.forEach((lv,l)=>{for(const id of S.wrong[T.id+l]||[])out.push(T.kind==="phrases"?alts((lv.find(x=>x[0]===id)||[id,id])[1])[0]:id)});return out}
+function bilanText(){const r=rankOf(S.xp).r[1],d=new Date(),w=last7(),q=w.reduce((a,x)=>a+x.q,0),g=w.reduce((a,x)=>a+x.g,0),rv=toReview();
+ const lines=[`English Quest — mon bilan du ${d.toLocaleDateString("fr-FR")}`,`${S.xp} XP (${r}) · série de ${S.streak} jour${S.streak>1?"s":""} · ${S.ding.length} « That's insane, Édouard! »`,
+  `7 derniers jours : ${q} réponses, ${q?Math.round(g/q*100):0} % de bonnes`,""];
+ HOME.forEach(h=>{const s=groupStats(h);lines.push(`${h.name} : ${s.st}/${s.mx} étoiles, ${s.m}/${s.items} maîtrisés${h.tr.length===1?" · jusqu'au "+topLevel(h.tr[0]):""}`)});
+ if(rv.length)lines.push("",`À revoir : ${rv.slice(0,15).join(", ")}${rv.length>15?"…":""}`);
+ return lines.join("\n")}
+function bilan(){const w=last7(),mx=Math.max(1,...w.map(x=>x.q)),q=w.reduce((a,x)=>a+x.q,0),g=w.reduce((a,x)=>a+x.g,0),rv=toReview(),days=w.filter(x=>x.q).length;
+ app.innerHTML=`<div class="toprow"><button class="back" id="bk">← Accueil</button></div><h2 style="font-size:30px;margin-bottom:12px">📊 Mon bilan</h2>
+ <div class="kpis"><div><b class="f">${S.xp}</b><span>XP · ${esc(rankOf(S.xp).r[1])}</span></div><div><b class="f">${S.streak}</b><span>jour${S.streak>1?"s":""} d'affilée</span></div><div><b class="f">${q?Math.round(g/q*100):0} %</b><span>de bonnes réponses (7 j)</span></div><div><b class="f">${S.ding.length}</b><span>« That's insane »</span></div></div>
+ <h3 class="sec">Ces 7 derniers jours</h3><p class="hint" style="margin:-4px 0 10px">${days} jour${days>1?"s":""} d'entraînement · ${q} réponses</p>
+ <div class="week">${w.map(x=>`<div class="wd"><span>${x.lab}</span><div class="wb"><i style="width:${x.q/mx*100}%"></i><em style="width:${x.g/mx*100}%"></em></div><small>${x.q?x.g+"/"+x.q:"—"}</small></div>`).join("")}</div>
+ <p class="hint" style="font-size:13px">En vert : les bonnes réponses. En clair : toutes les réponses.</p>
+ <h3 class="sec">Par thème</h3><div class="famlist">${HOME.map(h=>{const s=groupStats(h);return`<div class="fi"><b>${h.big} ${esc(h.name)}</b><span>${s.st}/${s.mx} ★ · maîtrisés ${s.m}/${s.items}${h.tr.length===1?" · niveau atteint : "+esc(topLevel(h.tr[0])):""}</span><span class="mbar" style="display:block;max-width:none"><i style="width:${s.items?s.m/s.items*100:0}%"></i></span></div>`}).join("")}</div>
+ <h3 class="sec">À revoir</h3>${rv.length?`<div class="badges">${rv.slice(0,24).map(x=>`<span class="bdg on" style="opacity:1">${esc(x)}</span>`).join("")}</div>${rv.length>24?`<p class="hint">… et ${rv.length-24} autres</p>`:""}`:`<p class="hint">Rien à revoir pour l'instant, bravo !</p>`}
+ <button class="btn pk" id="share" style="width:100%;margin-top:20px">Envoyer mon bilan</button><p class="hint" style="font-size:13px;text-align:center">Le bilan part seulement si tu l'envoies toi-même (WhatsApp, SMS, e-mail…).</p>`;
+ $("bk").onclick=home;
+ $("share").onclick=async()=>{const t=bilanText();try{if(navigator.share){await navigator.share({title:"Mon bilan English Quest",text:t});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(t);toast("Bilan copié : colle-le dans un message")}catch(e){const ta=document.createElement("textarea");ta.value=t;ta.className="cpy";ta.readOnly=true;$("share").after(ta);ta.select();toast("Sélectionne le texte et copie-le")}}}
 /* ---------- Mes mots de la semaine ---------- */
 const findEmoji=en=>{const n=norm(en);for(const T of T_VOC)for(const w of T.data.flat())if(w[0]&&vars(w[1]).some(x=>norm(x)===n))return w[0];return""};
 function myWords(){

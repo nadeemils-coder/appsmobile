@@ -45,6 +45,12 @@ Le manifeste et le service worker ne sont activés que sur `*.github.io` (et `lo
 - Déblocage : 2 étoiles (80 %) au niveau précédent. Erreurs à réviser : `S.wrong`.
 - Mini aides : `HELP` (une par thème et par mode spécial), ouvertes automatiquement la première fois (`S.seen`), puis bouton « ? ».
 
+## Mon bilan
+Bouton « 📊 Mon bilan » sur l'accueil (`bilan()`) : XP, rang, série, % de bonnes réponses sur 7 jours,
+barres des 7 derniers jours, étoiles et mots maîtrisés par thème, mots à revoir (`S.wrong`).
+« Envoyer mon bilan » : partage natif (`navigator.share`), sinon copie du texte (`bilanText()`).
+Journal d'activité : `S.log["AAAA-M-J"] = {q, g, xp}` (60 jours gardés), alimenté par `logAct(ok)` et `gain()`.
+
 ## Récompense « That's insane, Édouard! »
 Écran plein avec voix et confettis (`addDing` / `flushDing`), réservé aux vrais caps :
 niveau débloqué, 3 étoiles, pièges/faux amis/pluriels parfaits, record chrono ≥ 10, série de 3/7/14/30… jours,
@@ -52,7 +58,7 @@ nouveau rang, chaque palier de 25 mots maîtrisés, 5 pendus d'affilée. Version
 La phrase reste toujours « That's insane, Édouard! » (demande de la propriétaire).
 
 ## Idées proposées, pas encore faites
-- Sauvegarder / restaurer la progression avec un code à copier.
+- **Prévu (validé, à faire plus tard)** : sauvegarder / restaurer la progression avec un code à copier.
 - Nouvelles situations du quotidien (téléphone, vacances, demander de l'aide).
 - Défi chrono pour les phrases du quotidien.
 
