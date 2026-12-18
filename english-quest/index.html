@@ -174,6 +174,10 @@ main{max-width:720px;margin:auto;padding:16px 16px 60px}
 .wb{position:relative;height:16px;background:var(--line);border-radius:8px;overflow:hidden}.wb i,.wb em{position:absolute;left:0;top:0;bottom:0;border-radius:8px}
 .wb i{background:light-dark(#b9cdf5,#3a4f9a)}.wb em{background:var(--ok)}.wd small{text-align:right;color:var(--mute)}
 .cpy{width:100%;min-height:160px;margin-top:10px;font:14px/1.4 var(--fb);border-radius:14px;padding:10px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.nbox{max-height:86vh;display:flex;flex-direction:column}.nscroll{overflow-y:auto;min-height:0}
+.nv{border-top:2px solid var(--line);padding:10px 0}.nv:first-child{border-top:0;padding-top:0}
+.nvh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute)}.nvh b{color:var(--pink)}
+.nv h3{font-size:18px;margin:4px 0 6px}.nv p{margin:4px 0;font-size:15px}
 #cf{z-index:30!important}
 </style>
 <canvas id="cf"></canvas>
@@ -595,9 +599,43 @@ const autoHelp=k=>{if(!seen(k))help(k)};
 const qBtn=k=>`<button class="qb" data-h="${k}" aria-label="Aide">?</button>`;
 app.addEventListener("click",e=>{const b=e.target.closest(".qb");if(b)help(b.dataset.h)});
 const KHELP={verbs:"verbs",phrasal:"phrasal",vocab:"vocab",phrases:"phrases"};
+
+/* ---------- Nouveautés : ajouter une entrée EN HAUT à chaque mise à jour ---------- */
+const CHANGELOG=[
+ {v:"1.6",d:"18/12/2026",t:"Ton bilan et les nouveautés",l:[
+  "📊 <b>Mon bilan</b> (bouton sur l'accueil) : tes XP, ta série, tes 7 derniers jours, tes thèmes et les mots à revoir.",
+  "📤 <b>Envoyer mon bilan</b> pour le partager par message.",
+  "✅ Correction : quand deux formes sont justes (<i>got</i> ou <i>gotten</i>), tu peux écrire l'une, l'autre ou les deux.",
+  "🆕 Cet écran « Quoi de neuf ? » : tu le retrouves dans le menu <b>Nouveautés</b>."]},
+ {v:"1.5",d:"18/12/2026",t:"L'appli marche sans Internet",l:[
+  "✈️ <b>Mode hors ligne</b> : après une première ouverture, l'appli marche même en mode avion.",
+  "⭐ Une vraie icône et l'appli s'ouvre en plein écran."]},
+ {v:"1.4",d:"18/12/2026",t:"Tes propres phrases",l:[
+  "✏️ <b>Crée tes situations</b> et <b>ajoute tes phrases</b> dans Phrases du quotidien.",
+  "❓ Un bouton <b>?</b> sur chaque écran pour savoir quoi faire."]},
+ {v:"1.3",d:"18/12/2026",t:"Vocabulaire et phrases du quotidien",l:[
+  "🖼️ <b>12 thèmes</b> et 470 mots, du quotidien jusqu'au lycée.",
+  "🔊 Écoute, dictée, lettres mélangées, <b>memory</b>, <b>pendu</b>, faux amis, pluriels irréguliers.",
+  "📝 <b>Mes mots de la semaine</b> : ajoute les mots de ta leçon.",
+  "💬 Nouveau thème <b>Phrases du quotidien</b> : 7 situations de tous les jours."]},
+ {v:"1.2",d:"18/12/2026",t:"Phrasal verbs et « That's insane, Édouard! »",l:[
+  "🧩 <b>120 phrasal verbs</b> en 6 niveaux : particules, familles, place du pronom, pièges, chrono.",
+  "🤪 Décroche « <b>That's insane, Édouard!</b> » quand tu fais un vrai progrès."]},
+ {v:"1.1",d:"18/12/2026",t:"Verbes irréguliers jusqu'à la Terminale",l:[
+  "🏃 <b>152 verbes</b> en 6 niveaux, de la 5e à la Terminale.",
+  "⏱️ Défi chrono, phrases à compléter, verbes pièges, et les mots ratés qui reviennent plus souvent."]},
+ {v:"1.0",d:"17/12/2026",t:"Première version",l:["🎉 Flashcards, quiz, XP, étoiles et badges."]}
+];
+function news(list,title){
+ const o=document.createElement("div");o.id="help";
+ o.innerHTML=`<div class="hbox nbox" role="dialog" aria-modal="true" aria-label="Nouveautés"><h2 class="f">${title}</h2><div class="nscroll">${list.map(c=>`<div class="nv"><div class="nvh"><b>Version ${c.v}</b><span>${c.d}</span></div><h3>${c.t}</h3>${c.l.map(x=>`<p>${x}</p>`).join("")}</div>`).join("")}</div><button class="btn" id="hok" style="width:100%;margin-top:14px">Super !</button></div>`;
+ document.body.append(o);const close=()=>o.remove();$("hok").onclick=close;o.onclick=e=>{if(e.target===o)close()};$("hok").focus()}
+function checkNews(){const cur=CHANGELOG[0].v;
+ if(!S.ver){S.ver=cur;save();if(!seen("home"))return;return news([CHANGELOG[0]],"Quoi de neuf ?")}
+ if(S.ver!==cur){const i=CHANGELOG.findIndex(c=>c.v===S.ver);S.ver=cur;save();news(CHANGELOG.slice(0,i<0?1:i),"Quoi de neuf ?")}}
 /* ---------- Écrans ---------- */
 function home(){const last=S.ding.slice(-3).reverse();
- app.innerHTML=`<div class="toprow"><button class="btn gh" id="bil" style="min-height:44px;padding:8px 16px">📊 Mon bilan</button>${qBtn("home")}</div><div class="hero">${HOME.map((h,i)=>`<button class="trk" data-t="${i}"><span class="big">${h.big}</span><span><h2>${h.name}</h2><small>${h.sub} · ${starSum(h.tr)}/${starMax(h.tr)} ★</small></span></button>`).join("")}</div>
+ app.innerHTML=`<div class="toprow"><span class="row" style="flex:1;gap:8px"><button class="btn gh" id="bil" style="min-height:44px;padding:8px 14px;flex:none">📊 Mon bilan</button><button class="btn gh" id="nws" style="min-height:44px;padding:8px 14px;flex:none">🆕 Nouveautés</button></span>${qBtn("home")}</div><div class="hero">${HOME.map((h,i)=>`<button class="trk" data-t="${i}"><span class="big">${h.big}</span><span><h2>${h.name}</h2><small>${h.sub} · ${starSum(h.tr)}/${starMax(h.tr)} ★</small></span></button>`).join("")}</div>
  ${total()?`<button class="btn pk" id="rev" style="width:100%">Réviser mes erreurs (${total()})</button>`:""}
  <div class="dcard" id="dhome"><div class="dn f">${S.ding.length}</div><div><h3 class="f">« That's insane, Édouard! »</h3>
   <p>${S.ding.length?"Dernière : "+esc(last[0].r):"Tu n'en as pas encore. À toi de la décrocher !"}</p>
@@ -605,7 +643,7 @@ function home(){const last=S.ding.slice(-3).reverse();
  <h2 class="sec">Badges</h2><div class="badges">${BADGES.map(([id,n])=>`<span class="bdg ${S.badges.includes(id)?"on":""}">${n}</span>`).join("")}</div>
  <p class="note">Pour débloquer le niveau suivant, il te faut 2 étoiles (80 % de bonnes réponses). Les mots que tu rates reviennent plus souvent, et ceux que tu connais reviennent de plus en plus tard (1, 2, 4, 7 puis 15 jours). Un mot est « maîtrisé » quand tu l'as réussi 3 fois, à quelques jours d'écart. Ta progression est enregistrée sur ce téléphone.<br>Les listes suivent le programme du collège (niveau A2) puis celui du lycée, en commençant par les mots et les phrases de tous les jours.</p>`;
  app.querySelectorAll(".trk").forEach(b=>b.onclick=()=>HOME[+b.dataset.t].open());
- if($("rev"))$("rev").onclick=review;$("bil").onclick=bilan;autoHelp("home");
+ if($("rev"))$("rev").onclick=review;$("bil").onclick=bilan;$("nws").onclick=()=>news(CHANGELOG,"Nouveautés");if(!seen("home")){S.ver=CHANGELOG[0].v;help("home")}else checkNews();
 }
 const backOf=T=>T.parent==="vocab"?vocabHome:T.parent==="phrases"?phrasesHome:home;
 function tile(T,extra){const st=starSum([T]),mx=starMax([T]),all=T.data.flat(),m=mastered(T,all);

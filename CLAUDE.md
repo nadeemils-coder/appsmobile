@@ -13,6 +13,7 @@ Lis ce fichier, puis le `NOTES.md` du dossier de l'appli concernée, avant toute
 - Toujours répondre **en français**, simplement : elle n'est pas à l'aise avec GitHub et le déploiement.
 - **Proposer avant de faire** quand elle le demande (« propose-moi d'abord »).
 - Après chaque changement : tester, pousser sur `master`, puis lui dire en une ou deux phrases ce qui a changé.
+- **À chaque évolution visible d'une appli**, ajouter une entrée EN HAUT de son `CHANGELOG` (nouveau numéro de version, date, phrases courtes qui s'adressent à l'élève en la tutoyant). Elle s'affichera toute seule à l'ouverture.
 - Commits signés `nadeemils-coder <nadeemils-coder@users.noreply.github.com>`.
 
 ## Règles de confidentialité (le dépôt est public)

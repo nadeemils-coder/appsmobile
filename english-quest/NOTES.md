@@ -51,6 +51,12 @@ barres des 7 derniers jours, étoiles et mots maîtrisés par thème, mots à re
 « Envoyer mon bilan » : partage natif (`navigator.share`), sinon copie du texte (`bilanText()`).
 Journal d'activité : `S.log["AAAA-M-J"] = {q, g, xp}` (60 jours gardés), alimenté par `logAct(ok)` et `gain()`.
 
+## Nouveautés
+`CHANGELOG` (en haut du moteur) : liste des versions, la plus récente en premier `{v, d, t, l:[…]}`.
+À l'ouverture, si `S.ver` ≠ dernière version, la fenêtre « Quoi de neuf ? » montre les versions manquées (`checkNews()`).
+Nouvelle utilisatrice : seulement l'aide de bienvenue. Menu « 🆕 Nouveautés » sur l'accueil = tout l'historique.
+**Ajouter une entrée à chaque mise à jour visible.** Version actuelle : 1.6.
+
 ## Récompense « That's insane, Édouard! »
 Écran plein avec voix et confettis (`addDing` / `flushDing`), réservé aux vrais caps :
 niveau débloqué, 3 étoiles, pièges/faux amis/pluriels parfaits, record chrono ≥ 10, série de 3/7/14/30… jours,
