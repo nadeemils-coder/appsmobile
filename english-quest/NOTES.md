@@ -17,6 +17,7 @@ Le manifeste et le service worker ne sont activés que sur `*.github.io` (et `lo
 - Tout le texte est en français et **s'adresse directement à l'élève (tutoiement)**. Interface au féminin (Débutante, Exploratrice…).
 - Les listes vont **du plus utile au quotidien vers le plus rare**.
 - Polices du téléphone uniquement (`--fd`, `--fb`). Aucun appel réseau extérieur.
+- Réponses à variantes (`got/gotten`, `learnt/learned`) : `okVar()` accepte une variante, ou plusieurs séparées par `/`, `,`, `ou`, `or`. L'affichage utilise `fmt()` (« got ou gotten »).
 - Voix : `say()` utilise `AndroidTTS` (ancien projet APK) sinon `speechSynthesis` en `en-GB`.
 - Progression dans `localStorage`, clé `englishquest_v2`. **Ne jamais changer la clé** sans le demander :
   ça remet la progression à zéro (on l'a fait une fois volontairement, v1 → v2).

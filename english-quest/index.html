@@ -647,7 +647,7 @@ const prompt=w=>w[0]?`<div class="e">${w[0]}</div>`:`<div class="w f" style="fon
 function front(T,it){const k=T.kind;return k==="verbs"?`<div class="t">Base verbale</div><div class="w f">${esc(it[0])}</div><div class="t">${esc(it[3])}</div>`:
  k==="phrasal"?`<div class="w f">${esc(it[0])}</div><div class="hint">Que veut dire ce phrasal verb ?</div>`:
  k==="phrases"?`<div class="w f" style="font-size:clamp(24px,6.5vw,34px)">${esc(it[0])}</div><div class="hint">Comment le dire en anglais ?</div>`:`${prompt(it)}<div class="hint">Comment dit-on en anglais ?</div>`}
-function back(T,it){const k=T.kind;return k==="verbs"?`<div class="t">Prétérit</div><div class="w f">${esc(it[1])}</div><div class="t">Participe passé</div><div class="w f">${esc(it[2])}</div>${SENT[it[0]]?`<div class="ex">${esc(SENT[it[0]][1].replace("___",SENT[it[0]][0]))}</div>`:""}`:
+function back(T,it){const k=T.kind;return k==="verbs"?`<div class="t">Prétérit</div><div class="w f">${esc(fmt(it[1]))}</div><div class="t">Participe passé</div><div class="w f">${esc(fmt(it[2]))}</div>${SENT[it[0]]?`<div class="ex">${esc(SENT[it[0]][1].replace("___",SENT[it[0]][0]))}</div>`:""}`:
  k==="phrasal"?`<div class="w f">${esc(it[1])}</div>${it[4].map(s=>`<div class="ex">${esc(fill(s))}</div>`).join("")}<div class="t">${it[3]?"Séparable : "+esc(it[0].split(" ")[0]+" it "+it[0].split(" ").slice(1).join(" ")):"Inséparable"}</div>`:
  k==="phrases"?`<div class="w f" style="font-size:clamp(24px,6.5vw,34px)">${esc(alts(it[1])[0])}</div>${alts(it[1]).length>1?`<div class="t">ou : ${esc(alts(it[1]).slice(1).join(" / "))}</div>`:""}`:
  `<div class="w f">${esc(vars(it[1]).join(" / "))}</div><div class="t">${esc(it[2])}</div>`}
@@ -686,9 +686,9 @@ function phrQ(p,pool,l,r){const others=n=>shuf(pool.filter(x=>x!==p)).slice(0,n)
  return p[2]?pronQ(p):phrQ(p,pool,l,.1)}
 function verbQ(v,pool,l,r){const others=n=>shuf(pool.filter(x=>x!==v)).slice(0,n),s=SENT[v[0]],hi=l>=3;
  if(s&&r<.25)return{lab:"Complète avec la bonne forme de « "+v[0]+" »",big:s[1],small:1,type:"t",ans:slotOf(v,s[0]),show:s[1].replace("___",s[0]),say:s[1].replace("___",s[0])};
- if(r<(hi?.6:.45))return{lab:"Donne le prétérit et le participe passé de",big:v[0],sub:v[3],type:"t2",ans:vars(v[1]),ans2:vars(v[2]),show:v[1]+" · "+v[2],say:v.slice(0,3).join(", ")};
- if(r<(hi?.72:.62))return{lab:"Écris le prétérit de",big:v[0],sub:v[3],type:"t",ans:vars(v[1]),show:v[1],say:v[1]};
- if(r<(hi?.84:.79))return{lab:"Écris le participe passé de",big:v[0],sub:v[3],type:"t",ans:vars(v[2]),show:v[2],say:v[2]};
+ if(r<(hi?.6:.45))return{lab:"Donne le prétérit et le participe passé de",big:v[0],sub:v[3],type:"t2",ans:vars(v[1]),ans2:vars(v[2]),show:fmt(v[1])+" · "+fmt(v[2]),say:v.slice(0,3).join(", ")};
+ if(r<(hi?.72:.62))return{lab:"Écris le prétérit de",big:v[0],sub:v[3],type:"t",ans:vars(v[1]),show:fmt(v[1]),say:v[1]};
+ if(r<(hi?.84:.79))return{lab:"Écris le participe passé de",big:v[0],sub:v[3],type:"t",ans:vars(v[2]),show:fmt(v[2]),say:v[2]};
  if(r<.92)return{lab:"Quelle est la base verbale de",big:vars(v[1])[0],type:"c",opts:shuf([v[0],...others(3).map(x=>x[0])]),ans:[v[0]],show:v[0],say:v.slice(0,3).join(", ")};
  return{lab:"Comment dit-on en anglais",big:"« "+v[3]+" »",type:"c",opts:shuf([v[0],...others(3).map(x=>x[0])]),ans:[v[0]],show:v[0],say:v[0]}}
 function vocQ(w,pool,l,r){const others=n=>shuf(pool.filter(x=>x!==w&&en0(x)!==en0(w))).slice(0,n),e=w[0],e0=en0(w),show=vars(w[1]).join(" / ")+" ("+w[2]+")",
@@ -712,7 +712,10 @@ function makeQ(T,it,pool,l){const r=Math.random(),k=T.kind;
 const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ").trim();
 const CONTR=[[/\bcan't\b/g,"can not"],[/\bcannot\b/g,"can not"],[/\bwon't\b/g,"will not"],[/n't\b/g," not"],[/'m\b/g," am"],[/'re\b/g," are"],[/'ve\b/g," have"],[/'ll\b/g," will"],[/'d\b/g," would"],[/\bit's\b/g,"it is"],[/\bwhat's\b/g,"what is"],[/\bwho's\b/g,"who is"],[/\bdinner's\b/g,"dinner is"],[/\bwe're\b/g,"we are"],[/\bo'clock\b/g,"oclock"]];
 const normS=s=>{let x=norm(s).replace(/o'clock/g,"oclock").replace(/[.,!?;:"«»—–]/g," ");for(const[a,b]of CONTR)x=x.replace(a,b);return x.replace(/-/g," ").replace(/\s+/g," ").trim()};
-const same=(q,v)=>q.ans.some(a=>q.sent||q.type==="w"?normS(a)===normS(v):norm(a)===norm(v));
+/* une réponse peut donner une ou plusieurs variantes acceptées : "got", "gotten", "got/gotten", "got ou gotten" */
+const okVar=(list,v)=>{const parts=norm(v).split(/\s*(?:\/|,|\bor\b|\bou\b)\s*/).filter(Boolean);return parts.length>0&&parts.every(p=>list.some(x=>norm(x)===p))};
+const fmt=s=>vars(s).join(" ou ");
+const same=(q,v)=>q.sent||q.type==="w"?q.ans.some(a=>normS(a)===normS(v)):okVar(q.ans,v);
 const qHTML=q=>`<div class="q"><div class="lab">${esc(q.lab)}</div>${q.emo?`<div class="emo">${q.emo}</div>`:""}${q.big?`<div class="big f" style="${q.small?"font-size:clamp(22px,6vw,30px)":""}">${esc(q.big)}</div>`:""}${q.sub?`<div class="lab">(${esc(q.sub)})</div>`:""}${q.listen?`<button class="spk" id="lis" style="margin-top:10px;font-size:18px;padding:10px 22px">🔊 Écouter</button>`:""}</div>
  ${q.type==="t"?`<form class="typ" id="fm"><input id="in" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ta réponse…"><button class="btn">OK</button></form>`:
   q.type==="t2"?`<form id="fm"><div class="two"><label>Prétérit<input id="in" autocomplete="off" autocapitalize="none" spellcheck="false"></label><label>Participe passé<input id="in2" autocomplete="off" autocapitalize="none" spellcheck="false"></label></div><button class="btn" style="width:100%">Valider</button></form>`:
@@ -723,7 +726,7 @@ function bindQ(q,cb){
  if(q.type==="t"){if(!q.listen)$("in").focus();$("fm").onsubmit=e=>{e.preventDefault();const v=$("in").value;if(v.trim()){$("in").disabled=true;cb(same(q,v))}}}
  else if(q.type==="t2"){$("in").focus();$("in").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("in2").focus()}};
   $("fm").onsubmit=e=>{e.preventDefault();const a=$("in").value,b=$("in2").value;if(!a.trim()||!b.trim())return;$("in").disabled=$("in2").disabled=true;
-   cb(q.ans.some(x=>norm(x)===norm(a))&&q.ans2.some(x=>norm(x)===norm(b)))}}
+   cb(okVar(q.ans,a)&&okVar(q.ans2,b))}}
  else if(q.type==="a"||q.type==="w"){const seq=[],tb=[...app.querySelectorAll("#tiles button")],sep=q.type==="a"?"":" ";
   const show=()=>{$("built").textContent=seq.map(b=>b.textContent).join(sep)||"…";tb.forEach(b=>b.disabled=seq.includes(b))};
   const done=()=>{tb.forEach(b=>b.disabled=true);$("undo").disabled=$("ok").disabled=true;const v=seq.map(b=>b.textContent).join(sep);
