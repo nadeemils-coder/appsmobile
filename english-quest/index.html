@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Quest</title>
+<meta name="claude:search" content="Jeu d'anglais pour collégien et lycéen sur téléphone : flashcards, quiz, défi chrono et verbes pièges sur les verbes irréguliers et les phrasal verbs (6 niveaux de la 5e à la terminale), le vocabulaire en images par thèmes et les phrases du quotidien, avec memory, pendu, dictée et faux amis. On gagne des XP, des étoiles, des badges et une série de jours. Style appli mobile colorée, façon Duolingo.">
+<style>
+:root{--fd:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--fb:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:light dark;--bg:light-dark(#eaf3ff,#0d1533);--card:light-dark(#fff,#18234d);--ink:light-dark(#0d1533,#eef2ff);--mute:light-dark(#55608a,#a9b3dd);--blue:#2541b2;--pink:#ff3d7f;--sun:#ffc93c;--ok:#18a058;--bad:#e5484d;--line:light-dark(#d5e1f5,#2a3870)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.f{font-family:var(--fd);font-weight:800;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:16px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--blue);color:#fff;padding:14px 16px 18px}
+.top .in{max-width:720px;margin:auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top h1{font-size:26px;flex:1}
+.chip{background:#ffffff22;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+.bar{max-width:720px;margin:10px auto 0;height:12px;background:#ffffff30;border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:9px;transition:width .5s}
+.rank{max-width:720px;margin:6px auto 0;font-size:14px;opacity:.9}
+main{max-width:720px;margin:auto;padding:16px 16px 60px}
+</style>
+<header class="top">
+  <div class="in"><h1>English Quest</h1><span class="chip" id="cStreak">Série 0 j</span><span class="chip" id="cXp">0 XP</span></div>
+  <div class="bar"><i id="xpBar" style="width:0"></i></div>
+  <div class="rank" id="rank"></div>
+</header>
+<style>
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 18px}
+.trk{background:var(--card);border-radius:22px;padding:16px 14px;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:0 4px 0 var(--line);transition:transform .15s}
+.trk:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.trk .big{font-size:40px;line-height:1}
+.trk h2{font-size:19px}.trk small{color:var(--mute);font-weight:600}
+@media(max-width:520px){.hero{grid-template-columns:minmax(0,1fr)}.trk{flex-direction:row;align-items:center;gap:14px}.trk .big{font-size:36px}}
+.sec{font-size:20px;margin:22px 0 10px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.bdg{background:var(--card);border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px;border:2px solid var(--line);opacity:.45}
+.bdg.on{opacity:1;border-color:var(--sun);background:light-dark(#fff7dc,#3a3416)}
+.lvl{display:grid;gap:12px}
+.lv{background:var(--card);border-radius:20px;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;box-shadow:0 4px 0 var(--line)}
+.lv.lock{opacity:.5}
+.lv h3{font-size:20px}.lv p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.stars{font-size:22px;letter-spacing:2px;color:var(--sun)}.stars .o{color:var(--line)}
+.modes{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.btn{background:var(--blue);color:#fff;font-weight:800;padding:10px 18px;box-shadow:0 4px 0 #142a80}
+.btn.pk{background:var(--pink);box-shadow:0 4px 0 #b8184f}
+.btn.gh{background:var(--card);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.back{background:none;color:var(--mute);font-weight:800;padding:0 4px;margin-bottom:6px}
+.note{color:var(--mute);font-size:13px;margin-top:26px}
+.note a{color:inherit}
+</style>
+<main id="app"></main>
+<style>
+.prog{height:14px;background:var(--line);border-radius:9px;overflow:hidden;margin:6px 0 16px}
+.prog i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.fc{perspective:1200px;height:min(52vh,380px);margin-bottom:16px}
+.fc .in{position:relative;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fc.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;background:var(--card);box-shadow:0 6px 0 var(--line)}
+.face.bk{transform:rotateY(180deg);background:var(--blue);color:#fff;box-shadow:0 6px 0 #142a80}
+.face .w{font-size:clamp(34px,9vw,52px)}
+.face .e{font-size:clamp(90px,26vw,140px);line-height:1}
+.face .t{font-size:18px;opacity:.85}
+.face .ex{font-size:17px;font-style:italic;max-width:30ch}
+.hint{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row .btn{flex:1}
+.spk{background:var(--sun);color:#0d1533;border-radius:999px;padding:6px 16px;font-weight:800;min-height:40px}
+.q{background:var(--card);border-radius:24px;padding:22px 18px;text-align:center;box-shadow:0 6px 0 var(--line);margin-bottom:16px}
+.q .lab{color:var(--mute);font-weight:700;font-size:15px}
+.q .big{font-size:clamp(30px,8vw,44px);margin:8px 0}
+.q .emo{font-size:clamp(80px,24vw,120px);line-height:1.1}
+.ch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ch button{background:var(--card);border:3px solid var(--line);font-weight:800;font-size:18px;padding:12px;box-shadow:0 4px 0 var(--line)}
+.ch.emo button{font-size:46px}
+.ch button.ok{border-color:var(--ok);background:light-dark(#dcf5e6,#123d27)}
+.ch button.ko{border-color:var(--bad);background:light-dark(#ffe1e2,#4a1719)}
+.typ{display:flex;gap:10px}.typ input{flex:1;font:inherit;font-size:20px;font-weight:700;padding:12px 14px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink)}
+.fb{margin-top:14px;border-radius:18px;padding:14px 16px;font-weight:700;display:none}
+.fb.ok{display:block;background:light-dark(#dcf5e6,#123d27);color:light-dark(#0b5e31,#7fe0a8)}
+.fb.ko{display:block;background:light-dark(#ffe1e2,#4a1719);color:light-dark(#a3161b,#ff9da0)}
+.combo{color:var(--pink);font-weight:800;text-align:right;min-height:24px}
+.res{text-align:center;padding:24px 0}
+.res .s{font-size:64px;color:var(--sun);letter-spacing:6px}
+.res h2{font-size:34px;margin:6px 0}
+.res p{color:var(--mute);font-size:17px}
+.new{display:inline-block;background:var(--sun);color:#0d1533;border-radius:14px;padding:8px 14px;font-weight:800;margin:6px}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:9}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:16px;font-weight:800;z-index:10;max-width:90vw;text-align:center}
+</style>
+<style>
+.trap{background:var(--pink);color:#fff;border-radius:20px;padding:16px;display:flex;gap:12px;align-items:center;width:100%;text-align:left;box-shadow:0 4px 0 #b8184f;margin-bottom:14px}
+.trap h3{font-size:20px}.trap small{opacity:.9;font-weight:600}
+.mast{font-size:13px;color:var(--mute);font-weight:700}
+.mbar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:6px;max-width:220px}.mbar i{display:block;height:100%;background:var(--ok)}
+.timer{font-family:var(--fd);font-size:34px;text-align:center;color:var(--pink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:10px}
+.two label{font-weight:800;font-size:14px;color:var(--mute);display:grid;gap:4px}
+.two input{font:inherit;font-size:20px;font-weight:700;padding:12px;border-radius:16px;border:3px solid var(--line);background:var(--card);color:var(--ink)}
+.expl{font-weight:600;margin-top:6px}
+.dcard{margin-top:16px;background:var(--blue);color:#fff;border-radius:22px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;box-shadow:0 4px 0 #142a80}
+.dcard .dn{font-size:52px;line-height:1;color:var(--sun);min-width:56px;text-align:center}
+.dcard h3{font-size:22px;color:var(--sun)}.dcard p{margin:4px 0 0;font-size:15px;opacity:.92}
+.dcard summary{cursor:pointer;font-weight:800;margin-top:6px;min-height:32px}
+.trap.fam{background:var(--sun);color:#0d1533;box-shadow:0 4px 0 #c99a1d}
+.fams{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.famb{background:var(--card);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);padding:12px;display:grid;gap:2px;text-align:left}
+.famb b{font-size:26px}.famb small{color:var(--mute);font-weight:700}
+.famlist{display:grid;gap:8px}.fi{background:var(--card);border-radius:16px;padding:12px 14px;display:grid;gap:2px;box-shadow:0 3px 0 var(--line)}
+.fi b{font-family:var(--fd);font-size:20px;color:var(--blue)}.fi i{color:var(--mute);font-size:14px}
+:root[data-theme=dark] .fi b{color:var(--sun)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fi b{color:var(--sun)}}
+#ding{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:#0d1533f2;padding:20px;overflow:hidden}
+.dbox{position:relative;text-align:center;color:#fff;max-width:520px;width:100%}
+.rays{position:absolute;left:50%;top:40%;width:900px;height:900px;margin:-450px 0 0 -450px;background:repeating-conic-gradient(#ffc93c2e 0 10deg,transparent 10deg 20deg);border-radius:50%;z-index:-1;animation:spin 14s linear infinite}
+.gold .rays{background:repeating-conic-gradient(#ff3d7f40 0 8deg,#ffc93c40 8deg 16deg)}
+.dk{font-weight:800;letter-spacing:.02em;color:var(--pink);font-size:16px;margin-bottom:6px}
+.dt{font-family:var(--fd);font-size:clamp(40px,12vw,68px);line-height:1.02;color:var(--sun);text-shadow:0 5px 0 #b8184f;animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
+.dv{font-size:19px;margin:12px 0;font-weight:700}
+.dr{background:#ffffff1f;border-radius:16px;padding:10px 14px;margin:6px auto;font-weight:700;max-width:420px}
+@keyframes pop{0%{transform:scale(.2) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.specials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sp{background:var(--pink);color:#fff;box-shadow:0 4px 0 #b8184f;padding:12px;display:grid;gap:2px;text-align:left;font-weight:800;font-size:16px}
+.sp span{font-size:28px}.sp small{font-weight:600;opacity:.92}
+#g_my{background:var(--sun);color:#0d1533;box-shadow:0 4px 0 #c99a1d}
+.tb{gap:4px}.tb .ti{font-size:32px}.tb b{font-size:18px!important;font-family:var(--fd)}.tb .mbar{display:block;max-width:none}
+.built{min-height:56px;background:var(--card);border:3px dashed var(--line);border-radius:16px;padding:12px;font:700 22px var(--fd);text-align:center;margin-bottom:10px;letter-spacing:.03em}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tiles button{background:var(--card);border:3px solid var(--line);box-shadow:0 3px 0 var(--line);font-weight:800;font-size:19px;padding:6px 14px;min-width:44px}
+.tiles button:disabled{opacity:.25}
+.mem{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.mc{aspect-ratio:1/1;background:var(--blue);color:transparent;font-weight:800;font-size:16px;box-shadow:0 4px 0 #142a80;display:grid;place-items:center;padding:4px;overflow-wrap:anywhere}
+.mc span{opacity:0}.mc.up,.mc.done{background:var(--card);color:var(--ink);border:3px solid var(--line)}.mc.up span,.mc.done span{opacity:1}
+.mc.pic span{font-size:40px}.mc.done{border-color:var(--ok);background:light-dark(#dcf5e6,#123d27)}
+.hang{letter-spacing:.12em;font-size:clamp(28px,9vw,44px)!important}
+.lives{color:var(--pink);font-size:22px;letter-spacing:4px}.lives .o{color:var(--line)}
+.kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.kb button{background:var(--card);border:2px solid var(--line);font-weight:800;font-size:18px;min-height:46px;padding:0}
+.kb button.ok{background:light-dark(#dcf5e6,#123d27)}.kb button.ko{background:light-dark(#ffe1e2,#4a1719)}
+.addf{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.addf input{font:inherit;font-size:16px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.myw{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}.myw .me{font-size:28px}
+.del{background:none;color:var(--bad);font-size:20px;min-width:44px}
+.myw .spk{min-height:40px;padding:4px 10px}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}.toprow .back{margin:0}
+.qb{width:44px;height:44px;min-height:44px;border-radius:50%;background:var(--sun);color:#0d1533;font:700 24px/1 var(--fd);box-shadow:0 3px 0 #c99a1d;flex:none}
+#help{position:fixed;inset:0;z-index:25;background:#0d1533b3;display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.hbox{background:var(--card);color:var(--ink);border-radius:26px;padding:22px 20px 18px;width:100%;max-width:560px;box-shadow:0 8px 0 var(--line);animation:up .3s ease-out}
+.hbox h2{font-size:28px;margin-bottom:12px;color:var(--blue)}:root[data-theme=dark] .hbox h2{color:var(--sun)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hbox h2{color:var(--sun)}}
+.hl{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;align-items:start;margin:8px 0}.hl span{font-size:24px;line-height:1.2}.hl p{margin:0;font-size:16px}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+#cf{z-index:30!important}
+</style>
+<canvas id="cf"></canvas>
+<script>
+{
+/* ---------- Données : verbes classés des plus utiles au quotidien vers les plus rares ---------- */
+const VERBS=[
+[["be","was/were","been","être"],["have","had","had","avoir"],["do","did","done","faire"],["go","went","gone","aller"],["get","got","got/gotten","obtenir, devenir"],["make","made","made","fabriquer, faire"],["say","said","said","dire"],["see","saw","seen","voir"],["come","came","come","venir"],["take","took","taken","prendre"],["know","knew","known","savoir, connaître"],["give","gave","given","donner"],["find","found","found","trouver"],["think","thought","thought","penser"],["tell","told","told","raconter, dire"],["put","put","put","mettre, poser"],["eat","ate","eaten","manger"],["drink","drank","drunk","boire"],["buy","bought","bought","acheter"],["read","read","read","lire"],["write","wrote","written","écrire"],["sleep","slept","slept","dormir"],["sit","sat","sat","s'asseoir"],["run","ran","run","courir"]],
+[["begin","began","begun","commencer"],["break","broke","broken","casser"],["bring","brought","brought","apporter"],["build","built","built","construire"],["catch","caught","caught","attraper"],["choose","chose","chosen","choisir"],["cut","cut","cut","couper"],["draw","drew","drawn","dessiner"],["drive","drove","driven","conduire"],["fall","fell","fallen","tomber"],["feel","felt","felt","ressentir"],["fly","flew","flown","voler (en l'air)"],["forget","forgot","forgotten","oublier"],["hear","heard","heard","entendre"],["keep","kept","kept","garder"],["leave","left","left","partir, quitter"],["lose","lost","lost","perdre"],["meet","met","met","rencontrer"],["pay","paid","paid","payer"],["sell","sold","sold","vendre"],["send","sent","sent","envoyer"],["speak","spoke","spoken","parler"],["teach","taught","taught","enseigner"],["understand","understood","understood","comprendre"],["wear","wore","worn","porter (un vêtement)"],["win","won","won","gagner"],["sing","sang","sung","chanter"],["swim","swam","swum","nager"],["stand","stood","stood","être debout"],["cost","cost","cost","coûter"]],
+[["become","became","become","devenir"],["learn","learnt/learned","learnt/learned","apprendre"],["dream","dreamt/dreamed","dreamt/dreamed","rêver"],["bite","bit","bitten","mordre"],["blow","blew","blown","souffler"],["dig","dug","dug","creuser"],["fight","fought","fought","se battre"],["forgive","forgave","forgiven","pardonner"],["freeze","froze","frozen","geler"],["grow","grew","grown","grandir, pousser"],["hide","hid","hidden","cacher"],["hold","held","held","tenir"],["hurt","hurt","hurt","blesser, faire mal"],["lend","lent","lent","prêter"],["let","let","let","laisser"],["light","lit","lit","allumer"],["mean","meant","meant","signifier"],["ride","rode","ridden","monter (vélo, cheval)"],["ring","rang","rung","sonner"],["rise","rose","risen","se lever (soleil)"],["shake","shook","shaken","secouer"],["shine","shone","shone","briller"],["spend","spent","spent","dépenser, passer (du temps)"],["steal","stole","stolen","voler (dérober)"],["throw","threw","thrown","lancer"],["wake","woke","woken","(se) réveiller"],["set","set","set","fixer, mettre (la table)"],["shut","shut","shut","fermer"],["show","showed","shown","montrer"],["hang","hung","hung","accrocher"]],
+[["bend","bent","bent","plier, se pencher"],["bet","bet","bet","parier"],["burn","burnt/burned","burnt/burned","brûler"],["deal","dealt","dealt","distribuer, gérer"],["feed","fed","fed","nourrir"],["forbid","forbade","forbidden","interdire"],["lay","laid","laid","poser, pondre"],["lead","led","led","mener, guider"],["lie","lay","lain","être allongé"],["overcome","overcame","overcome","surmonter"],["quit","quit","quit","arrêter, quitter"],["seek","sought","sought","chercher"],["shoot","shot","shot","tirer"],["sink","sank","sunk","couler"],["slide","slid","slid","glisser"],["smell","smelt/smelled","smelt/smelled","sentir (odeur)"],["spell","spelt/spelled","spelt/spelled","épeler"],["spread","spread","spread","répandre, étaler"],["stick","stuck","stuck","coller"],["sting","stung","stung","piquer"],["strike","struck","struck","frapper"],["swear","swore","sworn","jurer"],["swing","swung","swung","se balancer"],["tear","tore","torn","déchirer"]],
+[["arise","arose","arisen","survenir"],["bear","bore","borne","supporter"],["beat","beat","beaten","battre"],["bind","bound","bound","lier"],["bleed","bled","bled","saigner"],["breed","bred","bred","élever (des animaux)"],["burst","burst","burst","éclater"],["cling","clung","clung","s'accrocher"],["creep","crept","crept","ramper"],["flee","fled","fled","fuir"],["fling","flung","flung","jeter violemment"],["grind","ground","ground","moudre"],["kneel","knelt","knelt","s'agenouiller"],["leap","leapt/leaped","leapt/leaped","bondir"],["mislead","misled","misled","induire en erreur"],["sew","sewed","sewn","coudre"],["shrink","shrank","shrunk","rétrécir"],["spin","spun","spun","tourner, filer"],["stink","stank","stunk","puer"],["undertake","undertook","undertaken","entreprendre"],["weep","wept","wept","pleurer"],["withdraw","withdrew","withdrawn","retirer"]],
+[["bid","bid","bid","faire une offre"],["broadcast","broadcast","broadcast","diffuser"],["dwell","dwelt","dwelt","demeurer"],["forecast","forecast","forecast","prévoir (météo)"],["foresee","foresaw","foreseen","anticiper"],["forsake","forsook","forsaken","abandonner"],["mow","mowed","mown","tondre"],["overtake","overtook","overtaken","dépasser, doubler"],["overthrow","overthrew","overthrown","renverser"],["shed","shed","shed","verser, perdre (feuilles)"],["slay","slew","slain","tuer (littéraire)"],["spit","spat","spat","cracher"],["split","split","split","diviser, fendre"],["stride","strode","stridden","marcher à grands pas"],["strive","strove","striven","s'efforcer"],["thrust","thrust","thrust","pousser violemment"],["tread","trod","trodden","marcher sur"],["uphold","upheld","upheld","soutenir, maintenir"],["weave","wove","woven","tisser"],["wind","wound","wound","enrouler, remonter"],["withstand","withstood","withstood","résister à"],["wring","wrung","wrung","tordre, essorer"]]
+];
+/* phrases à compléter : [réponse, phrase] */
+const SENT={be:["was","I ___ very tired last night."],have:["had","We ___ pizza for dinner yesterday."],do:["done","Have you ___ your homework?"],go:["went","Last summer we ___ to Spain."],get:["got","I ___ a new phone for my birthday."],make:["made","Mum ___ a chocolate cake on Sunday."],say:["said","She ___ goodbye and left."],see:["seen","I have never ___ snow."],come:["came","My cousins ___ to our house last weekend."],take:["took","He ___ the bus to school this morning."],know:["knew","I ___ the answer, but I didn't say it."],give:["given","Grandma has ___ me a book."],find:["found","I ___ my keys under the sofa."],think:["thought","I ___ the film was boring."],tell:["told","She ___ me a secret yesterday."],put:["put","He ___ his bag on the table and sat down."],eat:["eaten","Who has ___ my sandwich?"],drink:["drank","We ___ orange juice at breakfast."],buy:["bought","Dad ___ a new car last year."],read:["read","Have you ___ this book?"],write:["wrote","Shakespeare ___ Romeo and Juliet."],sleep:["slept","I ___ ten hours last night."],sit:["sat","We ___ next to the window."],run:["ran","She ___ to catch the bus."],
+begin:["began","The film ___ at 8 pm."],break:["broken","Oh no, I've ___ my glasses!"],bring:["brought","She ___ a cake to the party."],build:["built","They ___ a new school in our town last year."],catch:["caught","The cat ___ a mouse."],choose:["chose","I ___ the blue T-shirt."],cut:["cut","He ___ his finger yesterday."],draw:["drew","Tom ___ a beautiful horse in art class."],drive:["drove","Mum ___ us to school this morning."],fall:["fell","I ___ off my bike last week."],feel:["felt","I ___ sick after the roller coaster."],fly:["flown","Have you ever ___ in a plane?"],forget:["forgotten","I've ___ my password!"],hear:["heard","I ___ a strange noise last night."],keep:["kept","She ___ all her old letters."],leave:["left","The train ___ at 9 o'clock."],lose:["lost","We ___ the match 3-0."],meet:["met","I ___ my best friend in primary school."],pay:["paid","Dad ___ for the tickets."],sell:["sold","They ___ their house last month."],send:["sent","I ___ you a message this morning."],speak:["spoken","Have you ever ___ to a famous person?"],teach:["taught","My uncle ___ me to swim."],understand:["understood","I finally ___ the lesson."],wear:["wore","She ___ a red dress at the wedding."],win:["won","Our team ___ the cup!"],sing:["sang","We ___ Happy Birthday to Grandpa."],swim:["swum","I have never ___ in the ocean."],stand:["stood","We ___ in the rain for an hour."],cost:["cost","My new shoes ___ 50 euros."],
+become:["became","She ___ a doctor in 2010."],learn:["learnt","I ___ ten new words yesterday."],dream:["dreamt","Last night I ___ about dragons."],bite:["bitten","Ouch! A mosquito has ___ me."],blow:["blew","She ___ out the candles on her cake."],dig:["dug","The dog ___ a hole in the garden."],fight:["fought","The two cats ___ all night."],forgive:["forgiven","Have you ___ your brother?"],freeze:["froze","The lake ___ last winter."],grow:["grown","Wow, you've ___ so much!"],hide:["hid","I ___ the present under my bed."],hold:["held","She ___ the baby in her arms."],hurt:["hurt","I ___ my knee playing football."],lend:["lent","Give me back the pen I ___ you!"],let:["let","My parents ___ me go to the party."],light:["lit","He ___ a fire to keep warm."],mean:["meant","I didn't know what the word ___."],ride:["rode","She ___ her bike to the park."],ring:["rang","The phone ___ during the lesson."],rise:["rose","The sun ___ at 6 this morning."],shake:["shook","He ___ my hand."],shine:["shone","The sun ___ all day yesterday."],spend:["spent","We ___ the holidays at the beach."],steal:["stolen","Someone has ___ my bike!"],throw:["threw","He ___ the ball to his dog."],wake:["woke","I ___ up late this morning."],set:["set","We ___ the table for dinner."],shut:["shut","She ___ the door quietly."],show:["shown","Have you ___ your report card to Mum?"],hang:["hung","We ___ the pictures on the wall."]};
+/* verbes pièges : [phrase, bonne réponse, choix, explication] */
+const TRAPS=[
+["Yesterday I ___ off my bike. (tomber)","fell",["fell","felt","filled"],"fall → fell (tomber) · feel → felt (ressentir) · fill → filled (remplir, régulier)"],
+["I ___ sad after the film. (ressentir)","felt",["fell","felt","filled"],"feel → felt (ressentir) · fall → fell (tomber)"],
+["She ___ the glass with water. (remplir)","filled",["fell","felt","filled"],"fill est régulier : filled"],
+["He ___ a cake to the party. (apporter)","brought",["brought","bought"],"bring → brought (apporter) · buy → bought (acheter)"],
+["We ___ new shoes at the market. (acheter)","bought",["brought","bought"],"buy → bought (acheter) · bring → brought (apporter)"],
+["Mr Smith ___ us maths last year. (enseigner)","taught",["taught","thought"],"teach → taught · think → thought"],
+["I ___ it was a good idea. (penser)","thought",["taught","thought"],"think → thought · teach → taught"],
+["The sun ___ at 7 this morning. (se lever)","rose",["rose","raised"],"rise → rose (se lever, tout seul) · raise → raised (lever quelque chose, régulier)"],
+["She ___ her hand to answer. (lever)","raised",["rose","raised"],"raise est régulier : on lève quelque chose (la main)"],
+["He ___ on the sofa all afternoon. (s'allonger)","lay",["lay","laid","lied"],"lie (s'allonger) → lay → lain"],
+["The hen ___ an egg. (pondre)","laid",["lay","laid","lied"],"lay (poser, pondre) → laid → laid"],
+["He ___ to his parents about his grades. (mentir)","lied",["lay","laid","lied"],"lie (mentir) est régulier : lied"],
+["They ___ home at 8 o'clock. (partir)","left",["left","lived"],"leave → left (partir) · live → lived (habiter, régulier)"],
+["They ___ in Paris for ten years. (habiter)","lived",["left","lived"],"live est régulier : lived"],
+["I ___ a long letter to Santa. (écrire)","wrote",["wrote","rode"],"write → wrote · ride → rode"],
+["She ___ a horse at the farm. (monter)","rode",["wrote","rode"],"ride → rode · write → wrote"],
+["The bird ___ away. (voler)","flew",["flew","flowed"],"fly → flew (voler) · flow → flowed (couler, régulier)"],
+["The river ___ into the sea. (couler)","flowed",["flew","flowed"],"flow est régulier : flowed"],
+["They ___ the school in 1900. (fonder)","founded",["found","founded"],"found (fonder) est régulier : founded · find → found (trouver)"],
+["I ___ a coin in the street. (trouver)","found",["found","founded"],"find → found (trouver)"],
+["I have ___ this film twice. (voir)","seen",["saw","seen"],"Après have/has : participe passé → seen"],
+["He has ___ home. (aller)","gone",["went","gone"],"Après has : participe passé → gone"],
+["She has ___ all the cake! (manger)","eaten",["ate","eaten"],"Après has : participe passé → eaten"],
+["We ___ the match last Saturday. (gagner)","won",["won","win","winned"],"win → won → won"]
+];
+/* phrasal verbs : [phrasal verb, sens, "complément|pronom" (pour la place du pronom), séparable 1/0, [[forme, phrase], ...]] */
+const PHRASAL=[
+[["get up","se lever","",0,[["get up","I ___ at 7 o'clock every morning."],["got up","Yesterday I ___ very late."]]],
+["wake up","se réveiller","your brother|him",1,[["wake up","Please ___ , it's late!"],["woke up","I ___ in the middle of the night."]]],
+["put on","mettre (un vêtement)","your coat|it",1,[["put on","It's cold, ___ your coat."],["put on","She has ___ her best dress for the party."]]],
+["take off","enlever / décoller","your shoes|them",1,[["take off","Please ___ your shoes in the house."],["took off","The plane ___ at 10 am."]]],
+["turn on","allumer","the light|it",1,[["turn on","Can you ___ the light, please?"],["turned on","He ___ the TV and sat down."]]],
+["turn off","éteindre","the TV|it",1,[["turn off","Don't forget to ___ the TV."],["turned off","I ___ my phone during the test."]]],
+["look for","chercher","my keys|them",0,[["looking for","I'm ___ my keys. Have you seen them?"],["looked for","We ___ the cat everywhere."]]],
+["sit down","s'asseoir","",0,[["sit down","Come in and ___ , please."],["sat down","She ___ next to me."]]],
+["stand up","se lever (debout)","",0,[["stand up","Everybody, ___ !"],["stood up","He ___ and left the room."]]],
+["come back","revenir","",0,[["come back","My dad will ___ from London tomorrow."],["came back","They ___ from holiday yesterday."]]],
+["go out","sortir","",0,[["go out","Let's ___ tonight!"],["went out","We ___ for a pizza on Saturday."]]],
+["come in","entrer","",0,[["come in","Knock knock! Please, ___ !"],["came in","The teacher ___ and everybody stopped talking."]]],
+["go back","retourner","",0,[["go back","I want to ___ to Scotland one day."],["went back","She ___ home to get her bag."]]],
+["get on","monter (dans un bus, un train)","",0,[["get on","___ the bus quickly, it's leaving!"],["got on","We ___ the train at 8."]]],
+["get off","descendre (d'un bus, d'un train)","",0,[["get off","We ___ the bus at the next stop."],["got off","She ___ the train in Paris."]]],
+["look at","regarder","the board|it",0,[["look at","___ this photo, it's so funny!"],["looked at","He ___ me and smiled."]]],
+["listen to","écouter","this song|it",0,[["listen to","I ___ music every evening."],["listened to","We ___ the teacher carefully."]]],
+["pick up","ramasser / aller chercher","that paper|it",1,[["pick up","Can you ___ that paper on the floor?"],["picked up","Mum ___ me from school yesterday."]]],
+["write down","noter","the answer|it",1,[["write down","___ your homework in your diary."],["wrote down","I ___ her phone number."]]],
+["clean up","ranger, nettoyer","your room|it",1,[["clean up","You must ___ your room before dinner."],["cleaned up","We ___ the kitchen after the party."]]]],
+[["give up","abandonner, arrêter","chocolate|it",1,[["give up","Never ___ your dreams!"],["gave up","My dad ___ smoking last year."]]],
+["look after","s'occuper de","the baby|her",0,[["look after","Can you ___ my cat this weekend?"],["looked after","Grandma ___ us when we were ill."]]],
+["find out","découvrir","the truth|it",1,[["find out","I want to ___ who ate my chocolate."],["found out","She ___ the truth yesterday."]]],
+["grow up","grandir","",0,[["grow up","I want to be a vet when I ___ ."],["grew up","My mum ___ in Brittany."]]],
+["break down","tomber en panne","",0,[["break down","Old cars often ___ ."],["broke down","Our car ___ on the motorway."]]],
+["fill in","remplir (un formulaire)","the form|it",1,[["fill in","Please ___ this form with your name."],["filled in","I have ___ the application form."]]],
+["try on","essayer (un vêtement)","these jeans|them",1,[["try on","Can I ___ these jeans?"],["tried on","She ___ ten dresses but bought none."]]],
+["throw away","jeter","the bottle|it",1,[["throw away","Don't ___ plastic bottles, recycle them!"],["threw away","He ___ his old shoes."]]],
+["turn up","monter (le son)","the music|it",1,[["turn up","___ the volume, I love this song!"],["turned up","She ___ the radio."]]],
+["turn down","baisser (le son) / refuser","the music|it",1,[["turn down","Please ___ the music, I'm studying."],["turned down","He ___ the invitation."]]],
+["put away","ranger","your toys|them",1,[["put away","___ your clothes, please!"],["put away","I have ___ the dishes."]]],
+["take out","sortir (quelque chose)","the rubbish|it",1,[["take out","Can you ___ the rubbish?"],["took out","She ___ a pen from her bag."]]],
+["get back","rentrer / récupérer","",0,[["get back","What time will you ___ home?"],["got back","We ___ from Spain on Sunday."]]],
+["run away","s'enfuir","",0,[["run away","Don't ___ , I just want to talk!"],["ran away","The dog ___ when it saw the cat."]]],
+["fall down","tomber","",0,[["fall down","Be careful not to ___ the stairs!"],["fell down","The old tree ___ during the storm."]]],
+["hurry up","se dépêcher","",0,[["hurry up","___ , we're going to be late!"],["hurried up","They ___ to catch the train."]]],
+["give back","rendre","my book|it",1,[["give back","Can you ___ my pen, please?"],["gave back","He ___ the money he borrowed."]]],
+["look up","chercher (dans un dictionnaire)","the word|it",1,[["look up","___ the word in the dictionary."],["looked up","I ___ the address on the Internet."]]],
+["come on","allez ! / dépêche-toi","",0,[["come on","___ , you can do it!"],["come on","Oh ___ , the film is starting!"]]],
+["slow down","ralentir","",0,[["slow down","___ , you're driving too fast!"],["slowed down","The bus ___ near the school."]]]],
+[["look forward to","avoir hâte de","the holidays|them",0,[["look forward to","I ___ seeing you next week."],["looking forward to","We're ___ the holidays!"]]],
+["run out of","ne plus avoir de","milk|it",0,[["run out of","We often ___ bread on Sundays."],["ran out of","The car ___ petrol on the motorway."]]],
+["put off","repousser, remettre à plus tard","the meeting|it",1,[["put off","Don't ___ your homework until Sunday night."],["put off","They have ___ the match because of the rain."]]],
+["carry on","continuer","",0,[["carry on","___ reading, you're doing well!"],["carried on","She ___ working after midnight."]]],
+["get on with","bien s'entendre avec","my brother|him",0,[["get on with","I ___ my brother most of the time."],["got on with","She ___ everybody at her new school."]]],
+["come across","tomber sur (par hasard)","an old photo|it",0,[["come across","You may ___ old photos in the attic."],["came across","I ___ a great video yesterday."]]],
+["make up","inventer (une histoire)","a story|it",1,[["make up","Don't ___ excuses!"],["made up","He ___ a story about a dragon."]]],
+["take after","ressembler à (un parent)","her mother|her",0,[["take after","Babies often ___ their parents."],["takes after","She ___ her dad: same eyes, same smile."]]],
+["work out","faire du sport / résoudre","the problem|it",1,[["work out","I ___ at the gym twice a week."],["worked out","Finally, she ___ the answer to the riddle."]]],
+["set off","partir (en voyage)","",0,[["set off","We will ___ early tomorrow morning."],["set off","They ___ for Italy at dawn yesterday."]]],
+["go on","continuer / se passer","",0,[["going on","What's ___ here? Why is everybody shouting?"],["went on","The party ___ until 2 am."]]],
+["bring up","élever (un enfant) / aborder","the subject|it",1,[["brought up","She was ___ by her grandparents."],["bring up","Don't ___ that subject at dinner!"]]],
+["check in","s'enregistrer","",0,[["check in","You must ___ two hours before your flight."],["checked in","We ___ at the hotel at 6 pm."]]],
+["cheer up","remonter le moral","your friend|her",1,[["cheer up","___ ! It's not the end of the world."],["cheered up","She ___ when she saw the puppy."]]],
+["get over","se remettre de","the flu|it",0,[["get over","It took me a week to ___ my cold."],["got over","He never ___ his fear of spiders."]]],
+["go through","traverser (une épreuve) / parcourir","the list|it",0,[["going through","She's ___ a difficult time."],["went through","We ___ the answers together."]]],
+["keep up with","suivre le rythme de","the others|them",0,[["keep up with","Walk slowly, I can't ___ you!"],["kept up with","She ___ the best runners."]]],
+["let down","décevoir","your friends|them",1,[["let down","Don't ___ your team!"],["let down","I felt ___ when he forgot my birthday."]]],
+["show off","frimer","",0,[["show off","Stop trying to ___ !"],["showed off","He ___ his new phone to everyone."]]],
+["turn into","se transformer en","",0,[["turn into","Caterpillars ___ butterflies."],["turned into","The frog ___ a prince."]]]],
+[["call off","annuler","the match|it",1,[["call off","They might ___ the concert because of the storm."],["called off","The match was ___ ."]]],
+["come up with","trouver (une idée)","an idea|it",0,[["come up with","We need to ___ a good name for the band."],["came up with","She ___ a brilliant plan."]]],
+["cut down on","réduire (sa consommation de)","sugar|it",0,[["cut down on","You should ___ sweets."],["cut down on","I've ___ video games this term."]]],
+["drop out","abandonner (ses études, une course)","",0,[["drop out","He wanted to ___ of school at 16."],["dropped out","She ___ of the race after 10 km."]]],
+["end up","finir par","",0,[["end up","If you keep lying, you'll ___ alone."],["ended up","We got lost and ___ in the wrong town."]]],
+["fall out","se brouiller","",0,[["fall out","I hope we never ___ again."],["fell out","They ___ over a stupid game."]]],
+["figure out","comprendre, trouver","the answer|it",1,[["figure out","I can't ___ how this app works."],["figured out","She finally ___ the code."]]],
+["get away with","s'en tirer (sans punition)","",0,[["get away with","You won't ___ this!"],["got away with","The thief ___ it."]]],
+["give in","céder","",0,[["give in","Don't ___ to pressure."],["gave in","After an hour, my parents ___ and said yes."]]],
+["hang out","traîner (avec des amis)","",0,[["hang out","I love to ___ with my friends on Saturdays."],["hung out","We ___ at the park all afternoon."]]],
+["look down on","mépriser","other people|them",0,[["look down on","Don't ___ people who are different."],["looked down on","He ___ the new students."]]],
+["look up to","admirer","her sister|her",0,[["look up to","I really ___ my big sister."],["looked up to","As a child, he ___ his grandfather."]]],
+["pass away","décéder","",0,[["passed away","Her grandfather ___ last year."],["passed away","The famous singer ___ at the age of 90."]]],
+["point out","faire remarquer","the mistake|it",1,[["point out","Can you ___ my mistakes?"],["pointed out","The teacher ___ that the test was on Monday."]]],
+["put up with","supporter","the noise|it",0,[["put up with","I can't ___ this noise any longer!"],["put up with","She has ___ her annoying brother for years."]]],
+["run into","croiser par hasard","an old friend|him",0,[["run into","You often ___ people you know in this town."],["ran into","I ___ my teacher at the supermarket."]]],
+["sort out","régler, trier","the problem|it",1,[["sort out","We need to ___ this problem now."],["sorted out","She ___ her old clothes."]]],
+["take up","se mettre à (une activité)","tennis|it",1,[["take up","I'd like to ___ the guitar."],["took up","He ___ judo when he was eight."]]],
+["turn out","s'avérer","",0,[["turn out","Everything will ___ fine."],["turned out","The test ___ to be easy."]]],
+["wear out","user, épuiser","your shoes|them",1,[["wear out","Children's shoes ___ quickly."],["worn out","I'm ___ after the marathon."]]]],
+[["back up","soutenir / sauvegarder","your files|them",1,[["back up","Always ___ your files!"],["backed up","My friends ___ me during the debate."]]],
+["break up","rompre","",0,[["break up","They decided to ___ after two years."],["broke up","The band ___ in 2010."]]],
+["bring about","provoquer, entraîner","changes|them",1,[["bring about","The Internet will ___ big changes."],["brought about","The storm ___ a lot of damage."]]],
+["carry out","réaliser, mener","the experiment|it",1,[["carry out","Scientists ___ experiments in labs."],["carried out","The students ___ a survey."]]],
+["catch up","rattraper (son retard)","",0,[["catch up","I missed a week, I need to ___ ."],["caught up","She ran fast and ___ with the others."]]],
+["come down with","tomber malade (de)","the flu|it",0,[["coming down with","I think I'm ___ a cold."],["came down with","He ___ the flu before the exam."]]],
+["count on","compter sur","your friends|them",0,[["count on","You can always ___ me."],["counted on","We ___ your help."]]],
+["do without","se passer de","my phone|it",0,[["do without","I can't ___ my phone."],["did without","We ___ electricity for three days."]]],
+["fall behind","prendre du retard","",0,[["fall behind","If you skip classes, you'll ___ ."],["fell behind","He ___ with his homework."]]],
+["get across","faire comprendre","your message|it",1,[["get across","It's hard to ___ a complex idea."],["got across","She ___ her message clearly."]]],
+["go off","sonner / exploser","",0,[["go off","My alarm will ___ at 6."],["went off","The fire alarm ___ during the lesson."]]],
+["hold on","patienter / tenir bon","",0,[["hold on","___ a minute, I'm coming!"],["held on","She ___ tight to the rope."]]],
+["keep on","continuer (à)","",0,[["keep on","___ trying, you'll get there."],["kept on","He ___ talking during the film."]]],
+["lay off","licencier","workers|them",1,[["lay off","The factory will ___ 200 workers."],["laid off","My uncle was ___ last month."]]],
+["make out","distinguer, déchiffrer","the words|them",1,[["make out","I can't ___ what he's saying."],["made out","In the fog, we ___ a small boat."]]],
+["put forward","proposer","an idea|it",1,[["put forward","Who wants to ___ a suggestion?"],["put forward","She has ___ a new plan."]]],
+["set up","créer, installer","a club|it",1,[["set up","We want to ___ a chess club."],["set up","They ___ the tent near the lake yesterday."]]],
+["stand out","se démarquer","",0,[["stand out","Her red coat made her ___ in the crowd."],["stood out","His drawing ___ from the others."]]],
+["take over","reprendre (en main)","the company|it",1,[["take over","She will ___ the family business."],["took over","Robots ___ the factory."]]],
+["show up","se pointer, arriver","",0,[["show up","Don't ___ late for the exam!"],["showed up","Nobody ___ at the meeting."]]]],
+[["account for","expliquer / représenter","",0,[["account for","How do you ___ this mistake?"],["account for","Girls ___ 60% of the students."]]],
+["boil down to","se résumer à","",0,[["boils down to","It all ___ one question: are you ready?"],["boiled down to","The debate ___ money."]]],
+["brush up on","réviser, rafraîchir","my English|it",0,[["brush up on","I need to ___ my Spanish before the trip."],["brushed up on","She ___ her maths before the exam."]]],
+["come about","se produire","",0,[["come about","How did this situation ___ ?"],["came about","The idea ___ during a conversation."]]],
+["crack down on","sévir contre","cheating|it",0,[["crack down on","The school will ___ cheating."],["cracked down on","The police ___ speeding drivers."]]],
+["do away with","supprimer, abolir","uniforms|them",0,[["do away with","They want to ___ school uniforms."],["did away with","The school ___ homework on Fridays."]]],
+["draw up","rédiger, établir","a list|it",1,[["draw up","Let's ___ a list of what we need."],["drew up","The lawyer ___ the contract."]]],
+["fend off","repousser","the attack|it",1,[["fend off","She used her umbrella to ___ the dog."],["fended off","The goalkeeper ___ every shot."]]],
+["iron out","aplanir (des difficultés)","the problems|them",1,[["iron out","We need to ___ a few details."],["ironed out","They ___ their differences."]]],
+["live up to","être à la hauteur de","expectations|them",0,[["live up to","The film didn't ___ my expectations."],["lived up to","The new player ___ his reputation."]]],
+["opt out","choisir de ne pas participer","",0,[["opt out","You can ___ of the school trip."],["opted out","Several students ___ of the survey."]]],
+["phase out","supprimer progressivement","plastic bags|them",1,[["phase out","Shops will ___ plastic bags."],["phased out","The old system was ___ ."]]],
+["play down","minimiser","the problem|it",1,[["play down","Don't ___ the danger!"],["played down","He ___ his injury."]]],
+["rule out","exclure","the idea|it",1,[["rule out","We can't ___ the possibility of rain."],["ruled out","The doctor ___ a broken bone."]]],
+["set out","entreprendre / exposer","",0,[["set out","They will ___ to climb the mountain at dawn."],["sets out","The report ___ three solutions."]]],
+["single out","désigner, cibler","one student|him",1,[["single out","Don't ___ one student for blame."],["singled out","The coach ___ her as the best player."]]],
+["stand up for","défendre","your friends|them",0,[["stand up for","Always ___ what you believe in."],["stood up for","She ___ her little brother."]]],
+["step down","démissionner, se retirer","",0,[["step down","The president decided to ___ ."],["stepped down","The captain ___ after the defeat."]]],
+["touch on","aborder (brièvement)","the subject|it",0,[["touch on","The teacher will ___ this topic tomorrow."],["touched on","The article ___ climate change."]]],
+["wind down","se détendre / ralentir","",0,[["wind down","I read a book to ___ before bed."],["wound down","The party ___ around midnight."]]]]
+];
+/* phrasal verbs pièges : [phrase, bonne réponse, choix, explication] */
+const PTRAPS=[
+["Can you ___ my little sister tonight? (s'occuper de)","look after",["look after","look for","look at"],"look after = s'occuper de · look for = chercher · look at = regarder"],
+["I'm ___ my glasses. Have you seen them? (chercher)","looking for",["looking for","looking after","looking up"],"look for = chercher · look up = chercher une info (dictionnaire)"],
+["I ___ the word in the dictionary. (chercher une info)","looked up",["looked up","looked for","looked after"],"look up = chercher une information"],
+["It's cold, ___ your scarf! (mettre)","put on",["put on","put off","put away"],"put on = mettre · put off = repousser · put away = ranger"],
+["Don't ___ your homework until tomorrow! (repousser)","put off",["put on","put off","put away"],"put off = remettre à plus tard"],
+["___ your toys before dinner! (ranger)","Put away",["Put on","Put off","Put away"],"put away = ranger"],
+["Can you ___ the volume? I can't hear! (monter)","turn up",["turn up","turn down","turn on"],"turn up = monter le son · turn down = baisser"],
+["She ___ the job offer. (refuser)","turned down",["turned down","turned up","turned off"],"turn down = refuser / baisser"],
+["Please ___ the light when you leave. (éteindre)","turn off",["turn off","turn on","turn down"],"turn off = éteindre · turn on = allumer"],
+["The plane ___ at 9 am. (décoller)","took off",["took off","took after","took up"],"take off = décoller / enlever"],
+["She ___ her mother: they look the same! (ressembler à)","takes after",["takes after","takes off","takes up"],"take after = ressembler à un parent"],
+["He ___ the piano last year. (se mettre à)","took up",["took up","took after","took off"],"take up = commencer une activité"],
+["I ___ chocolate for a month. (arrêter)","gave up",["gave up","gave back","gave in"],"give up = arrêter · give back = rendre · give in = céder"],
+["Can you ___ the book I lent you? (rendre)","give back",["give up","give back","give in"],"give back = rendre"],
+["My parents finally ___ and let me go. (céder)","gave in",["gave up","gave back","gave in"],"give in = céder"],
+["We ___ the bus at the station. (monter dans)","got on",["got on","got off","got up"],"get on = monter · get off = descendre · get up = se lever"],
+["It took her weeks to ___ the flu. (se remettre de)","get over",["get over","get on","get off"],"get over = se remettre de"],
+["The car ___ on the way to school. (tomber en panne)","broke down",["broke down","broke up","broke out"],"break down = tomber en panne · break up = rompre"],
+["Tom and Lisa ___ last week. (rompre)","broke up",["broke down","broke up","broke out"],"break up = rompre"],
+["We've ___ milk. Can you buy some? (ne plus avoir de)","run out of",["run out of","run into","run away"],"run out of = ne plus avoir de · run into = croiser · run away = s'enfuir"],
+["I ___ my old teacher at the cinema. (croiser)","ran into",["ran into","ran out of","ran away"],"run into = croiser par hasard"],
+["I ___ a great idea for the project. (trouver)","came up with",["came up with","came across","came back"],"come up with = trouver une idée · come across = tomber sur"],
+["I ___ an old photo in a book. (tomber sur)","came across",["came across","came up with","came back"],"come across = tomber sur par hasard"],
+["I really ___ my big sister, she's my hero. (admirer)","look up to",["look up to","look down on","look up"],"look up to = admirer · look down on = mépriser"]
+];
+/* vocabulaire par thèmes : [emoji (ou ""), anglais (variantes séparées par /), français] — niveau 1 = mots de tous les jours */
+const THEMES=[
+{id:"routine",icon:"⏰",name:"Ma journée (verbes du quotidien)",lv:[
+[["⏰","wake up","se réveiller"],["","get up","se lever"],["","get dressed","s'habiller"],["","get undressed","se déshabiller"],["","put on your pyjamas/put your pyjamas on","mettre ton pyjama"],["🚿","have a shower/take a shower","prendre une douche"],["🪥","brush your teeth","se brosser les dents"],["🧼","wash your hands","se laver les mains"],["🥣","have breakfast","prendre le petit-déjeuner"],["🏫","go to school","aller à l'école"],["","do your homework","faire tes devoirs"],["🍽️","have dinner","dîner"],["🛏️","go to bed","aller se coucher"],["😴","fall asleep","s'endormir"]],
+[["🏃","run","courir"],["🚶","walk","marcher"],["","eat","manger"],["🥤","drink","boire"],["📖","read","lire"],["✍️","write","écrire"],["🏊","swim","nager"],["🎤","sing","chanter"],["💃","dance","danser"],["🍳","cook","cuisiner"],["🎮","play","jouer"],["🎧","listen","écouter"],["🗣️","speak","parler"],["😂","laugh","rire"],["😢","cry","pleurer"],["⏳","wait","attendre"]],
+[["","jump","sauter"],["🧗","climb","grimper"],["","throw","lancer"],["","catch","attraper"],["","open","ouvrir"],["","close/shut","fermer"],["","push","pousser"],["","pull","tirer"],["","carry","porter"],["🛒","buy","acheter"],["💳","pay","payer"],["📩","send","envoyer"],["🆘","help","aider"],["","choose","choisir"],["","lend","prêter"],["","borrow","emprunter"]]]},
+{id:"home",icon:"🏠",name:"La maison",lv:[
+[["🛏️","bed","lit"],["🚪","door","porte"],["🪟","window","fenêtre"],["🪑","chair","chaise"],["","table","table"],["🛋️","sofa","canapé"],["🚽","toilet","toilettes"],["🚿","shower","douche"],["🛁","bath","bain, baignoire"],["🪥","toothbrush","brosse à dents"],["🧼","soap","savon"],["⏰","alarm clock","réveil"],["📺","TV/television","télé"],["","bedroom","chambre"],["","kitchen","cuisine"],["","bathroom","salle de bain"]],
+[["","towel","serviette (de toilette)"],["","pillow","oreiller"],["","blanket","couverture"],["","fridge","frigo"],["","oven","four"],["","sink","évier, lavabo"],["","drawer","tiroir"],["","wardrobe","armoire"],["🪞","mirror","miroir"],["🏡","garden","jardin"],["","stairs","escalier"],["","floor","sol, étage"],["🧹","broom","balai"],["🧺","basket","panier"],["","washing machine","machine à laver"],["","dishwasher","lave-vaisselle"]],
+[["","chores","tâches ménagères"],["","vacuum cleaner","aspirateur"],["","tap","robinet"],["🔌","plug","prise"],["🔔","doorbell","sonnette"],["","attic","grenier"],["","cellar","cave"],["","curtains","rideaux"],["","rug","tapis"],["","ceiling","plafond"],["📫","letterbox/mailbox","boîte aux lettres"],["","shelf","étagère"]]]},
+{id:"clothes",icon:"👕",name:"Les vêtements",lv:[
+[["👕","T-shirt","tee-shirt"],["👖","jeans","jean"],["👗","dress","robe"],["👟","trainers/sneakers","baskets"],["🧦","socks","chaussettes"],["🧥","coat","manteau"],["🧢","cap","casquette"],["","pyjamas/pajamas","pyjama"],["🩳","shorts","short"],["👞","shoes","chaussures"],["","jumper/sweater","pull"],["","trousers/pants","pantalon"]],
+[["🧣","scarf","écharpe"],["🧤","gloves","gants"],["","skirt","jupe"],["👓","glasses","lunettes"],["🕶️","sunglasses","lunettes de soleil"],["⌚","watch","montre"],["👜","handbag","sac à main"],["🩱","swimsuit","maillot de bain"],["🥾","boots","bottes"],["","hoodie","sweat à capuche"],["","slippers","chaussons"],["","tracksuit","survêtement"]],
+[["","sleeve","manche"],["","pocket","poche"],["","zip","fermeture éclair"],["","button","bouton"],["","belt","ceinture"],["👔","tie","cravate"],["💍","ring","bague"],["","earrings","boucles d'oreilles"],["","uniform","uniforme"],["","size","taille"],["","tight","serré"],["","loose","large, ample"]]]},
+{id:"food",icon:"🍽️",name:"Nourriture et repas",lv:[
+[["","breakfast","petit-déjeuner"],["","lunch","déjeuner"],["","dinner","dîner"],["🍞","bread","pain"],["🧈","butter","beurre"],["🥛","milk","lait"],["💧","water","eau"],["🍎","apple","pomme"],["🍌","banana","banane"],["🥚","egg","œuf"],["🧀","cheese","fromage"],["🍝","pasta","pâtes"],["🍚","rice","riz"],["🍗","chicken","poulet"],["🐟","fish","poisson"],["🍫","chocolate","chocolat"],["🍰","cake","gâteau"],["🍟","chips/fries","frites"]],
+[["🍓","strawberry","fraise"],["🍊","orange","orange"],["🍇","grapes","raisin"],["🍋","lemon","citron"],["🥕","carrot","carotte"],["🍅","tomato","tomate"],["🥔","potato","pomme de terre"],["🥗","salad","salade"],["🍄","mushroom","champignon"],["🥩","meat","viande"],["🍯","honey","miel"],["🥣","cereal","céréales"],["🍦","ice cream","glace"],["🍪","biscuit/cookie","biscuit"],["🧃","juice","jus"],["","snack","goûter, en-cas"]],
+[["🍴","fork","fourchette"],["🔪","knife","couteau"],["🥄","spoon","cuillère"],["🍽️","plate","assiette"],["🫖","teapot","théière"],["🧂","salt","sel"],["","pepper","poivre"],["🌶️","chilli","piment"],["🥒","cucumber","concombre"],["🍐","pear","poire"],["🥦","broccoli","brocoli"],["🍑","peach","pêche"],["","flour","farine"],["","sugar","sucre"]]]},
+{id:"school",icon:"🏫",name:"L'école",lv:[
+[["📖","book","livre"],["✏️","pencil","crayon (à papier)"],["🖊️","pen","stylo"],["📏","ruler","règle"],["✂️","scissors","ciseaux"],["🎒","schoolbag","cartable"],["📓","exercise book","cahier"],["👩‍🏫","teacher","professeur"],["","classroom","salle de classe"],["","homework","devoirs"],["","board","tableau"],["🧮","maths","maths"]],
+[["","rubber/eraser","gomme"],["","pencil case","trousse"],["","glue","colle"],["🖍️","crayon","crayon de couleur"],["🗺️","map","carte"],["🔬","science","sciences"],["🎨","art","arts plastiques"],["🎵","music","musique"],["","timetable","emploi du temps"],["","break","récréation"],["","canteen","cantine"],["","history","histoire"],["","geography","géographie"],["","PE","EPS (sport)"]],
+[["","test","contrôle"],["","mark/grade","note"],["","report card","bulletin"],["","headteacher","principal"],["","school trip","sortie scolaire"],["","subject","matière"],["","revise","réviser"],["","fail","rater (un examen)"],["","pass","réussir (un examen)"],["","detention","heure de colle"],["","playground","cour de récréation"],["","staff room","salle des profs"]]]},
+{id:"body",icon:"🧍",name:"Le corps et la santé",lv:[
+[["👁️","eye","œil"],["👂","ear","oreille"],["👃","nose","nez"],["👄","mouth","bouche"],["🦷","tooth","dent"],["","head","tête"],["✋","hand","main"],["🦶","foot","pied"],["🦵","leg","jambe"],["💪","arm","bras"],["","hair","cheveux"],["","face","visage"]],
+[["","neck","cou"],["","shoulder","épaule"],["","knee","genou"],["","back","dos"],["","stomach/tummy","ventre"],["","finger","doigt"],["","toe","orteil"],["❤️","heart","cœur"],["🧠","brain","cerveau"],["","headache","mal de tête"],["🤒","fever/temperature","fièvre"],["🤧","cold","rhume"]],
+[["","sore throat","mal de gorge"],["🤕","injury","blessure"],["🩹","plaster","pansement"],["💊","medicine","médicament"],["","chemist's/pharmacy","pharmacie"],["🦴","bone","os"],["","skin","peau"],["","chin","menton"],["","elbow","coude"],["","wrist","poignet"],["","ankle","cheville"],["","eyebrow","sourcil"]]]},
+{id:"feel",icon:"😀",name:"Émotions et adjectifs",lv:[
+[["😀","happy","heureux, content"],["😢","sad","triste"],["😠","angry","en colère"],["🥱","tired","fatigué"],["","hungry","qui a faim"],["","thirsty","qui a soif"],["😱","scared","qui a peur"],["🥵","hot","qui a chaud"],["🥶","cold","qui a froid"],["🤢","ill/sick","malade"],["😑","bored","qui s'ennuie"],["","big","grand, gros"],["","small/little","petit"]],
+[["🤩","excited","très impatient, surexcité"],["😟","worried","inquiet"],["😮","surprised","surpris"],["😳","shy","timide"],["","proud","fier"],["😬","nervous","stressé"],["","funny","drôle"],["","kind","gentil"],["🦥","lazy","paresseux"],["","clever","intelligent"],["","beautiful","beau, belle"],["","ugly","moche"]],
+[["","embarrassed","gêné"],["","jealous","jaloux"],["😞","disappointed","déçu"],["😌","relieved","soulagé"],["😕","confused","perdu, confus"],["","upset","contrarié, bouleversé"],["","grateful","reconnaissant"],["","lonely","seul, isolé"],["🧐","curious","curieux"],["😒","annoyed","agacé"],["","brave","courageux"],["","selfish","égoïste"]]]},
+{id:"family",icon:"👪",name:"Famille et métiers",lv:[
+[["","mum/mom","maman"],["","dad","papa"],["","sister","sœur"],["","brother","frère"],["👵","grandmother/grandma","grand-mère"],["👴","grandfather/grandpa","grand-père"],["👶","baby","bébé"],["","friend","ami, amie"],["👦","boy","garçon"],["👧","girl","fille"],["👪","family","famille"],["","parents","parents"]],
+[["","aunt","tante"],["","uncle","oncle"],["","cousin","cousin, cousine"],["","neighbour/neighbor","voisin"],["🧑‍🚒","firefighter","pompier"],["👮","police officer","policier"],["🧑‍🍳","cook/chef","cuisinier"],["🧑‍🌾","farmer","agriculteur"],["","nurse","infirmier"],["","vet","vétérinaire"],["🧑‍✈️","pilot","pilote"],["🧑‍⚕️","doctor","médecin"]],
+[["","stepmother","belle-mère"],["","only child","enfant unique"],["👯","twins","jumeaux"],["","nephew","neveu"],["","niece","nièce"],["","lawyer","avocat"],["","engineer","ingénieur"],["","journalist","journaliste"],["","plumber","plombier"],["💇","hairdresser","coiffeur"],["","shop assistant","vendeur"],["🧑‍🔬","scientist","scientifique"]]]},
+{id:"animals",icon:"🐾",name:"Les animaux",lv:[
+[["🐱","cat","chat"],["🐶","dog","chien"],["🐦","bird","oiseau"],["🐟","fish","poisson"],["🐭","mouse","souris"],["🐴","horse","cheval"],["🐄","cow","vache"],["🐷","pig","cochon"],["🐰","rabbit","lapin"],["🦆","duck","canard"],["🐔","hen","poule"],["🦁","lion","lion"],["🐑","sheep","mouton"],["🐸","frog","grenouille"]],
+[["🐌","snail","escargot"],["🦉","owl","hibou"],["🐿️","squirrel","écureuil"],["🐺","wolf","loup"],["🦊","fox","renard"],["🐻","bear","ours"],["🐒","monkey","singe"],["🐘","elephant","éléphant"],["🐍","snake","serpent"],["🕷️","spider","araignée"],["🦋","butterfly","papillon"],["🐢","turtle/tortoise","tortue"],["🦔","hedgehog","hérisson"],["🦈","shark","requin"],["🐝","bee","abeille"]],
+[["🦇","bat","chauve-souris"],["🦅","eagle","aigle"],["🐋","whale","baleine"],["🐬","dolphin","dauphin"],["🐙","octopus","pieuvre"],["🦀","crab","crabe"],["🐜","ant","fourmi"],["🦟","mosquito","moustique"],["🦌","deer","cerf"],["🐐","goat","chèvre"],["🦜","parrot","perroquet"],["🦒","giraffe","girafe"]]]},
+{id:"nature",icon:"☀️",name:"Météo et nature",lv:[
+[["☀️","sun","soleil"],["🌧️","rain","pluie"],["🌨️","snow","neige"],["💨","wind","vent"],["☁️","cloud","nuage"],["🌳","tree","arbre"],["🌸","flower","fleur"],["🌊","sea","mer"],["🏖️","beach","plage"],["⛰️","mountain","montagne"],["🌙","moon","lune"],["⭐","star","étoile"]],
+[["🌈","rainbow","arc-en-ciel"],["⚡","lightning","éclair"],["⛈️","storm","orage"],["🌫️","fog","brouillard"],["","river","rivière"],["","lake","lac"],["🌲","forest","forêt"],["🏝️","island","île"],["🏜️","desert","désert"],["🌋","volcano","volcan"],["🍂","leaf","feuille (d'arbre)"],["","grass","herbe"]],
+[["❄️","snowflake","flocon"],["🌻","sunflower","tournesol"],["","earthquake","tremblement de terre"],["","flood","inondation"],["","drought","sécheresse"],["","pollution","pollution"],["♻️","recycling","recyclage"],["","climate change","changement climatique"],["","wildlife","faune sauvage"],["","cave","grotte"],["","waterfall","cascade"],["","heatwave","canicule"]]]},
+{id:"leisure",icon:"⚽",name:"Sports et loisirs",lv:[
+[["⚽","football/soccer","football"],["🏀","basketball","basket"],["🎾","tennis","tennis"],["🏊","swimming","natation"],["🚲","bike","vélo"],["🎮","video game","jeu vidéo"],["🎤","song","chanson"],["🎬","film/movie","film"],["💃","dance","danse"],["🛹","skateboard","skate"],["🏇","horse riding","équitation"],["📱","phone","téléphone"]],
+[["🎸","guitar","guitare"],["🎹","piano","piano"],["🥁","drums","batterie"],["📷","camera","appareil photo"],["🎟️","ticket","billet"],["","team","équipe"],["🥅","goal","but"],["🏆","trophy","trophée"],["🥇","medal","médaille"],["🥾","hiking","randonnée"],["⛷️","skiing","ski"],["","match","match"]],
+[["🎲","board game","jeu de société"],["♟️","chess","échecs"],["🎣","fishing","pêche"],["🧗","climbing","escalade"],["🏄","surfing","surf"],["","referee","arbitre"],["","coach","entraîneur"],["","player","joueur"],["🏟️","stadium","stade"],["⛺","tent","tente"],["🏕️","campsite","camping"],["","hobby","passe-temps"]]]},
+{id:"city",icon:"🚌",name:"Ville et transports",lv:[
+[["🚗","car","voiture"],["🚌","bus","bus"],["🚆","train","train"],["✈️","plane","avion"],["⛵","boat","bateau"],["","street","rue"],["","shop","magasin"],["🏫","school","école"],["🏠","house","maison"],["🏥","hospital","hôpital"],["🥖","bakery","boulangerie"],["","park","parc"]],
+[["🌉","bridge","pont"],["🚉","station","gare"],["🚇","underground/subway","métro"],["🚕","taxi","taxi"],["🏍️","motorbike","moto"],["🚦","traffic lights","feux"],["⛪","church","église"],["📚","library","bibliothèque"],["🏤","post office","poste"],["🛒","supermarket","supermarché"],["🏦","bank","banque"],["","cinema","cinéma"]],
+[["","roundabout","rond-point"],["","pavement/sidewalk","trottoir"],["","crossroads","carrefour"],["","platform","quai"],["","town hall","mairie"],["🏛️","museum","musée"],["🏭","factory","usine"],["⛽","petrol station/gas station","station-service"],["🚑","ambulance","ambulance"],["🚒","fire engine","camion de pompiers"],["🚚","lorry/truck","camion"],["","traffic jam","embouteillage"]]]}
+];
+/* faux amis : [anglais, vrai sens, piège, rappel] */
+const FAUX=[
+["library","bibliothèque","librairie","une librairie = a bookshop"],["actually","en fait","actuellement","actuellement = currently"],["sensible","raisonnable","sensible","sensible (FR) = sensitive"],
+["eventually","finalement","éventuellement","éventuellement = possibly"],["to attend","assister à","attendre","attendre = to wait"],["a coin","une pièce de monnaie","un coin","un coin = a corner"],
+["a car","une voiture","un car","un car = a coach"],["a journey","un trajet, un voyage","une journée","une journée = a day"],["a lecture","un cours (à la fac), une conférence","une lecture","une lecture = reading"],
+["to rest","se reposer","rester","rester = to stay"],["a cave","une grotte","une cave","une cave = a cellar"],["chips (UK)","des frites","des chips","des chips = crisps"],
+["a grape","un grain de raisin","un pamplemousse","un pamplemousse = a grapefruit"],["a deception","une tromperie","une déception","une déception = a disappointment"],["large","grand","large","large (FR) = wide"],
+["a location","un lieu, un emplacement","une location","une location = a rental"],["to realise","se rendre compte","réaliser (un projet)","réaliser un projet = to carry out a project"],["a stage","une étape, une scène","un stage","un stage = an internship"],
+["a crayon","un crayon de couleur","un crayon à papier","un crayon à papier = a pencil"],["to assist","aider","assister à","assister à = to attend"],["petrol","essence","pétrole","le pétrole = oil"],["a medicine","un médicament","la médecine (seulement)","on dit aussi medicine pour la médecine, mais « un médicament » est le sens courant"]
+];
+/* pluriels irréguliers : [emoji, singulier, pluriel, français] */
+const PLUR=[
+["👶","child","children","enfant"],["🐭","mouse","mice","souris"],["🦷","tooth","teeth","dent"],["🦶","foot","feet","pied"],["👨","man","men","homme"],["👩","woman","women","femme"],
+["🐑","sheep","sheep","mouton"],["🐟","fish","fish","poisson"],["🧑","person","people","personne"],["🐺","wolf","wolves","loup"],["🍂","leaf","leaves","feuille"],["🔪","knife","knives","couteau"],
+["🦌","deer","deer","cerf"],["🪿","goose","geese","oie"],["🥔","potato","potatoes","pomme de terre"],["🍅","tomato","tomatoes","tomate"],["🦸","hero","heroes","héros"],["🐄","ox","oxen","bœuf"],
+["🧣","scarf","scarves","écharpe"],["🍞","loaf","loaves","miche de pain"]
+];
+/* phrases du quotidien : [français, anglais (variantes acceptées séparées par |)] */
+const SITUATIONS=[
+{id:"evening",icon:"🌙",name:"Le soir et le coucher",items:[
+["Je vais me déshabiller et mettre mon pyjama.","I'm going to get undressed and put on my pyjamas.|I'm going to get undressed and put my pyjamas on."],
+["Je vais me brosser les dents.","I'm going to brush my teeth."],["Je suis fatiguée, je vais me coucher.","I'm tired, I'm going to bed.|I'm tired, I'm going to go to bed."],
+["Bonne nuit, fais de beaux rêves !","Good night, sweet dreams!"],["Tu peux éteindre la lumière ?","Can you turn off the light?|Can you switch off the light?|Can you turn the light off?"],
+["Je prends ma douche.","I'm having a shower.|I'm taking a shower."],["À quelle heure tu te couches ?","What time do you go to bed?"],["Je n'arrive pas à dormir.","I can't sleep."],
+["Mets ton réveil à sept heures.","Set your alarm for seven o'clock.|Set your alarm for 7 o'clock."],["J'ai fini mes devoirs.","I've finished my homework.|I have finished my homework."],["Je vais lire un peu au lit.","I'm going to read a bit in bed."]]},
+{id:"morning",icon:"☀️",name:"Le matin",items:[
+["Réveille-toi, c'est l'heure !","Wake up, it's time!"],["Je me lève à sept heures.","I get up at seven o'clock.|I get up at 7 o'clock."],["Je m'habille.","I'm getting dressed."],
+["Qu'est-ce qu'on mange au petit-déjeuner ?","What's for breakfast?|What are we having for breakfast?"],["Dépêche-toi, on va être en retard !","Hurry up, we're going to be late!"],
+["Où sont mes chaussures ?","Where are my shoes?"],["N'oublie pas ton sac !","Don't forget your bag!"],["Il fait froid, mets ton manteau.","It's cold, put on your coat.|It's cold, put your coat on."],
+["J'ai bien dormi.","I slept well."],["Je vais à l'école à pied.","I walk to school.|I go to school on foot."]]},
+{id:"table",icon:"🍽️",name:"À table",items:[
+["J'ai faim.","I'm hungry."],["J'ai soif.","I'm thirsty."],["Tu peux me passer le sel, s'il te plaît ?","Can you pass me the salt, please?|Can you pass the salt, please?"],
+["C'est délicieux !","It's delicious!"],["Je n'aime pas les champignons.","I don't like mushrooms."],["Je peux en reprendre ?","Can I have some more?"],
+["Je n'ai plus faim.","I'm full."],["Le dîner est prêt !","Dinner is ready!|Dinner's ready!"],["Mets la table, s'il te plaît.","Set the table, please.|Please set the table."],["Qui fait la vaisselle ?","Who's doing the washing-up?|Who's doing the dishes?"]]},
+{id:"school",icon:"🏫",name:"À l'école",items:[
+["Je ne comprends pas.","I don't understand."],["Vous pouvez répéter, s'il vous plaît ?","Can you repeat, please?|Could you repeat, please?"],["Comment ça s'écrit ?","How do you spell it?"],
+["J'ai oublié mon cahier.","I've forgotten my exercise book.|I forgot my exercise book."],["Je peux aller aux toilettes ?","Can I go to the toilet?|Can I go to the toilets?"],
+["Désolée, je suis en retard.","Sorry, I'm late."],["Quels sont les devoirs ?","What's the homework?|What is the homework?"],["J'ai eu une bonne note.","I got a good mark.|I got a good grade."],
+["On a un contrôle demain.","We have a test tomorrow.|We've got a test tomorrow."],["Je peux emprunter ton stylo ?","Can I borrow your pen?"]]},
+{id:"friends",icon:"💬",name:"Avec les amis",items:[
+["Tu veux venir chez moi ?","Do you want to come to my house?|Do you want to come to my place?"],["À demain !","See you tomorrow!"],["Qu'est-ce que tu fais ce week-end ?","What are you doing this weekend?"],
+["J'adore ce film !","I love this film!|I love this movie!"],["Ça te dit d'aller au cinéma ?","Do you fancy going to the cinema?|Do you want to go to the cinema?"],
+["Je suis d'accord.","I agree."],["Ce n'est pas grave.","It doesn't matter.|Never mind."],["Félicitations !","Congratulations!"],["Joyeux anniversaire !","Happy birthday!"],["Ça va ? Oui, très bien, merci.","How are you? I'm fine, thanks.|How are you? I'm very well, thanks."]]},
+{id:"town",icon:"🛍️",name:"En ville et dans les magasins",items:[
+["Combien ça coûte ?","How much is it?|How much does it cost?"],["Je voudrais un sandwich, s'il vous plaît.","I'd like a sandwich, please."],["Où sont les toilettes ?","Where are the toilets?"],
+["Je cherche la gare.","I'm looking for the station."],["C'est loin d'ici ?","Is it far from here?"],["Tournez à gauche.","Turn left."],["Allez tout droit.","Go straight on.|Go straight ahead."],
+["Je peux payer par carte ?","Can I pay by card?"],["Je peux l'essayer ?","Can I try it on?"],["Excusez-moi, quelle heure est-il ?","Excuse me, what time is it?"]]},
+{id:"feelings",icon:"🤒",name:"Santé et émotions",items:[
+["J'ai mal à la tête.","I've got a headache.|I have a headache."],["J'ai mal au ventre.","I've got a stomach ache.|I have a stomach ache.|I've got a tummy ache."],["Je ne me sens pas bien.","I don't feel well."],
+["J'ai froid.","I'm cold."],["J'ai chaud.","I'm hot."],["J'ai peur.","I'm scared.|I'm afraid."],["Je m'ennuie.","I'm bored."],["Je suis stressée pour le contrôle.","I'm nervous about the test.|I'm stressed about the test."],
+["Je suis trop contente !","I'm so happy!"],["Laisse-moi tranquille !","Leave me alone!"]]}
+];
+const GRADES=["Niveau 1 · 5e — les essentiels","Niveau 2 · 4e","Niveau 3 · 3e","Niveau 4 · Seconde","Niveau 5 · Première","Niveau 6 · Terminale"];
+const VLV=["Niveau 1 · Tous les jours","Niveau 2 · Collège","Niveau 3 · Lycée"];
+const T_VERBS={id:"verbs",kind:"verbs",name:"Verbes irréguliers",data:VERBS,unit:"verbes",lv:GRADES};
+const T_PHR={id:"phrasal",kind:"phrasal",name:"Phrasal verbs",data:PHRASAL,unit:"phrasal verbs",lv:GRADES};
+const T_VOC=THEMES.map(t=>({id:"v_"+t.id,kind:"vocab",name:t.name,icon:t.icon,data:t.lv,unit:"mots",lv:VLV,parent:"vocab"}));
+const T_SIT=SITUATIONS.map(s=>({id:"s_"+s.id,kind:"phrases",name:s.name,icon:s.icon,data:[s.items],unit:"phrases",lv:["Toutes les phrases"],parent:"phrases"}));
+let S;/* défini plus bas */
+const SITS=[...T_SIT];
+const T_MY={id:"my",kind:"vocab",name:"Mes mots de la semaine",icon:"📝",data:[[]],unit:"mots",lv:["Mes mots"],parent:"vocab"};
+const ALL=[T_VERBS,T_PHR,...T_VOC,...T_SIT,T_MY];
+const HOME=[
+ {name:"Verbes irréguliers",big:"🏃",sub:"go · went · gone",open:()=>levels(T_VERBS),tr:[T_VERBS]},
+ {name:"Phrasal verbs",big:"🧩",sub:"get up, look after…",open:()=>levels(T_PHR),tr:[T_PHR]},
+ {name:"Vocabulaire en images",big:"🖼️",sub:"12 thèmes, du quotidien au lycée",open:()=>vocabHome(),tr:T_VOC},
+ {name:"Phrases du quotidien",big:"💬",sub:"Je vais mettre mon pyjama…",open:()=>phrasesHome(),tr:SITS}
+];
+const RANKS=[[0,"Débutante"],[150,"Exploratrice"],[400,"Aventurière"],[800,"Championne"],[1500,"Experte"],[3000,"Légende de l'anglais"]];
+const BADGES=[
+ ["first","Premier quiz",s=>s.quizzes>=1],["perfect","Sans faute",s=>s.perfect>=1],["cards50","50 flashcards",s=>s.cards>=50],
+ ["streak3","3 jours d'affilée",s=>s.best>=3],["streak7","7 jours d'affilée",s=>s.best>=7],["xp500","500 XP",s=>s.xp>=500],
+ ["combo10","Combo x10",s=>s.bestCombo>=10],["chrono15","15 en 60 secondes",s=>Object.values(s.rec||{}).some(v=>v>=15)],
+ ["traps","Pièges des verbes déjoués",s=>(s.stars.traps||0)===3],["ptraps","Pièges des phrasal verbs déjoués",s=>(s.stars.ptraps||0)===3],
+ ["faux","Faux amis démasqués",s=>(s.stars.faux||0)===3],["plur","Pluriels irréguliers maîtrisés",s=>(s.stars.plur||0)===3],
+ ["daily","Toutes les situations du quotidien à 2 ★",s=>T_SIT.every(t=>(s.stars[t.id+"0"]||0)>=2)],["hang10","10 pendus gagnés",s=>(s.hang||0)>=10],
+ ["memo","Memory en moins de 40 s",s=>Object.entries(s.rec||{}).some(([k,v])=>k.startsWith("mem")&&v<=40)],
+ ["lycee","Niveau Terminale débloqué",s=>(s.stars.verbs4||0)>=2||(s.stars.phrasal4||0)>=2],
+ ["master50","50 mots maîtrisés",s=>masteredAll()>=50],["master200","200 mots maîtrisés",s=>masteredAll()>=200],["ding5","5 « That's insane, Édouard! »",s=>(s.ding||[]).length>=5],
+ ["gold","Toutes les étoiles d'un thème",s=>ALL.some(t=>t.data[0].length&&t.data.every((_,l)=>(s.stars[t.id+l]||0)===3))]
+];
+
+/* ---------- État ---------- */
+const KEY="englishquest_v2";try{localStorage.removeItem("englishquest_v1")}catch(e){}
+S={xp:0,streak:0,best:0,last:"",stars:{},wrong:{},cards:0,quizzes:0,perfect:0,bestCombo:0,badges:[],box:{},rec:{},ding:[],my:[],hang:0,hangRun:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+S.box=S.box||{};S.rec=S.rec||{};S.ding=S.ding||[];S.my=S.my||[];T_MY.data[0]=S.my;
+/* situations et phrases ajoutées par l'utilisatrice */
+S.sit=S.sit||[];S.extra=S.extra||{};
+T_SIT.forEach(T=>{T.base=T.data[0];T.data[0]=T.base.concat(S.extra[T.id]||[])});
+const mkSit=c=>{const T={id:"c_"+c.id,kind:"phrases",name:c.name,icon:c.icon||"⭐",data:[c.items],unit:"phrases",lv:["Toutes les phrases"],parent:"phrases",custom:c};ALL.push(T);SITS.push(T);return T};
+S.sit.forEach(mkSit);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i),app=$("app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const rnd=a=>a[Math.random()*a.length|0];
+const dstr=d=>d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+const today=()=>{const d=new Date();return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5)};
+const vars=s=>s.split("/");
+const alts=s=>s.split("|");
+const en0=w=>vars(w[1])[0];
+const idOf=(T,it)=>T.kind==="vocab"?en0(it):T.kind==="phrases"?it[0]:it[0];
+function say(t){const s=t.replace(/\//g," or ").replace(/___/g,"blank");if(window.AndroidTTS){try{AndroidTTS.speak(s)}catch(e){}return}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang="en-GB";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+
+/* ---------- « That's insane, Édouard! » : récompense des vrais caps ---------- */
+const DING_SUB=["You're on fire!","Absolutely unreal!","Nobody can stop you now!","Your English is going crazy!","Legendary level unlocked!","Mind-blowing!"];
+let pend=[];
+const addDing=(r,big)=>pend.push({r,big:!!big});
+function flushDing(){if(!pend.length)return;const list=pend;pend=[];const big=list.some(x=>x.big);
+ S.ding.push(...list.map(x=>({r:x.r,d:dstr(new Date())})));const nb=checkBadges();save();
+ const o=document.createElement("div");o.id="ding";
+ o.innerHTML=`<div class="dbox ${big?"gold":""}"><div class="rays"></div><div class="dk">${big?"Dinguerie légendaire":"Dinguerie n° "+S.ding.length}</div>
+ <div class="dt">That's insane, Édouard!</div><div class="dv">${esc(rnd(DING_SUB))}</div>
+ ${list.map(x=>`<div class="dr">${esc(x.r)}</div>`).join("")}${nb.map(n=>`<div class="dr">Nouveau badge : ${esc(n)}</div>`).join("")}
+ <button class="btn pk" id="dok" style="margin-top:16px;min-width:200px">Trop bien !</button></div>`;
+ document.body.append(o);confetti(big?260:140);say("That's insane, Édouard!");
+ $("dok").onclick=()=>{o.remove();if($("dhome"))home()};$("dok").focus()}
+
+function tick(){const t=new Date(),y=new Date(t);y.setDate(t.getDate()-1);const ts=dstr(t);if(S.last===ts)return;S.streak=S.last===dstr(y)?S.streak+1:1;S.last=ts;S.best=Math.max(S.best,S.streak);
+ if([3,7,14,30,60,100].includes(S.streak))addDing(S.streak+" jours d'affilée !",S.streak>=14)}
+function gain(n){const before=rankOf(S.xp).r;S.xp+=n;const after=rankOf(S.xp).r;if(after!==before)addDing("Nouveau rang : "+after[1],after[0]>=1500);hud()}
+function checkBadges(){const nw=[];for(const[id,name,f]of BADGES)if(!S.badges.includes(id)&&f(S)){S.badges.push(id);nw.push(name)}save();return nw}
+function rankOf(x){let r=RANKS[0],n=null;for(let i=0;i<RANKS.length;i++)if(x>=RANKS[i][0]){r=RANKS[i];n=RANKS[i+1]||null}return{r,n}}
+function hud(){const{r,n}=rankOf(S.xp);$("cXp").textContent=S.xp+" XP";$("cStreak").textContent="Série "+S.streak+" j";
+ $("xpBar").style.width=(n?Math.round((S.xp-r[0])/(n[0]-r[0])*100):100)+"%";$("rank").textContent=r[1]+(n?" · encore "+(n[0]-S.xp)+" XP pour devenir "+n[1]:" · rang maximum !")}
+const starsH=n=>"★".repeat(n)+'<span class="o">'+"★".repeat(3-n)+"</span>";
+const unlocked=(T,l)=>l===0||(S.stars[T.id+(l-1)]||0)>=2;
+const total=()=>Object.values(S.wrong).reduce((a,b)=>a+b.length,0);
+
+/* ---------- Répétition espacée (boîtes de Leitner) ---------- */
+const GAP=[0,1,2,4,7,15];
+const bk=(T,it)=>S.box[T.id+":"+idOf(T,it)];
+const masteredAll=()=>Object.values(S.box).filter(b=>b.b>=3).length;
+function learn(T,it,ok){const k=T.id+":"+idOf(T,it),b=S.box[k]||{b:0,d:0},m0=masteredAll();b.b=ok?Math.min(b.b+1,5):0;b.d=today()+GAP[b.b];S.box[k]=b;
+ const m1=masteredAll();if(Math.floor(m1/25)>Math.floor(m0/25))addDing(Math.floor(m1/25)*25+" mots maîtrisés pour de bon !",m1>=100)}
+const mastered=(T,items)=>items.filter(it=>(bk(T,it)||{b:0}).b>=3).length;
+function pick(T,items,n){const t=today();
+ const sc=it=>{const b=bk(T,it);return !b?1+Math.random():b.d<=t?b.b*.4+Math.random()*.5:6+b.b+Math.random()};
+ return items.map(it=>[sc(it),it]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>x[1])}
+function markWrong(key,id,ok){const w=S.wrong[key]||[];if(ok)S.wrong[key]=w.filter(x=>x!==id);else if(!w.includes(id))S.wrong[key]=[...w,id]}
+const starSum=trs=>trs.reduce((a,T)=>a+T.data.reduce((b,_,l)=>b+(S.stars[T.id+l]||0),0),0);
+const starMax=trs=>trs.reduce((a,T)=>a+T.data.length*3,0);
+
+
+/* ---------- Mini aides ---------- */
+const HELP={
+ home:{t:"Bienvenue dans English Quest !",l:[["🎯","Choisis un thème : verbes irréguliers, phrasal verbs, vocabulaire ou phrases du quotidien."],["⭐","Fais les quiz pour gagner des étoiles : 2 étoiles débloquent le niveau suivant."],["🔥","Joue un peu chaque jour pour faire grandir ta série."],["🤪","Décroche « <b>That's insane, Édouard!</b> » en débloquant un niveau, en faisant 3 étoiles, en battant un record ou en jouant plusieurs jours d'affilée."]]},
+ verbs:{t:"Verbes irréguliers",l:[["🎯","Tu apprends les 3 formes d'un verbe : <b>go → went → gone</b>."],["🃏","Commence par les <b>Flashcards</b> pour réviser, puis fais le <b>Quiz</b> pour gagner des étoiles."],["💡","Après <i>have</i> ou <i>has</i>, on met le participe passé : <i>I have <b>seen</b></i>."],["⏱️","<b>Chrono</b> : un maximum de bonnes réponses en 60 secondes. Une erreur te coûte 3 secondes."],["⚠️","Les <b>Pièges</b> t'aident à ne plus confondre <i>fell</i> et <i>felt</i>."]]},
+ phrasal:{t:"Phrasal verbs",l:[["🎯","Un verbe + une petite particule = un nouveau sens : <b>give up</b> = abandonner."],["🧩","Dans le quiz, trouve le bon phrasal verb, la particule ou le verbe bien conjugué."],["💡","Avec <i>it</i>, <i>them</i> ou <i>her</i>, le pronom se met parfois au milieu : <b>turn it off</b>."],["👪","<b>Familles</b> : regarde comment <i>look</i> change de sens avec <i>for</i>, <i>after</i> ou <i>up</i>."]]},
+ vocab:{t:"Vocabulaire en images",l:[["🎯","Choisis un thème. Le niveau 1, ce sont les mots de tous les jours."],["🔊","Quand tu vois le bouton <b>Écouter</b>, écoute bien avant de répondre."],["🔤","Lettres mélangées : touche-les dans le bon ordre. Tu peux effacer."],["🧠","<b>Memory</b> : retrouve les paires image + mot le plus vite possible."],["📝","<b>Mes mots</b> : ajoute les mots de ta leçon, l'appli crée le quiz toute seule."]]},
+ phrases:{t:"Phrases du quotidien",l:[["🎯","Les phrases de tous les jours : à la maison, à l'école, avec tes amis."],["🧩","Remets les mots dans l'ordre, écoute, puis écris toute seule."],["💡","<i>I'm</i> ou <i>I am</i> : les deux sont acceptés."],["✏️","Une phrase t'a manqué ? Ajoute-la dans la bonne situation, ou crée ta propre situation."]]},
+ traps:{t:"Verbes pièges",l:[["⚠️","Des verbes qui se ressemblent : <i>fall/feel</i>, <i>bring/buy</i>, <i>lie/lay</i>…"],["💡","Lis bien le mot français entre parenthèses : il te dit quel verbe choisir."]]},
+ ptraps:{t:"Phrasal verbs pièges",l:[["⚠️","<i>look for</i>, <i>look after</i>, <i>look up</i>… même verbe, sens différent."],["💡","Le mot français entre parenthèses te donne le sens à trouver."]]},
+ fam:{t:"Familles de verbes",l:[["👪","Chaque famille regroupe un verbe avec toutes ses particules."],["💡","Lis la liste, puis lance le quiz de la famille. Les familles grandissent quand tu débloques des niveaux."]]},
+ faux:{t:"Faux amis",l:[["🎭","Des mots anglais qui ressemblent à du français… mais qui ne veulent pas dire la même chose !"],["💡","<i>library</i> = bibliothèque, pas librairie. Lis bien l'explication après chaque réponse."]]},
+ plur:{t:"Pluriels irréguliers",l:[["👥","Certains mots ne prennent pas de « s » au pluriel : <b>child → children</b>, <b>mouse → mice</b>."],["💡","Certains ne changent pas du tout : <i>one sheep, two sheep</i> !"]]},
+ hang:{t:"Pendu",l:[["🪢","Trouve le mot anglais lettre par lettre grâce à l'indice en français."],["💡","Commence par les voyelles (a, e, i, o, u). Tu as 7 vies. 5 victoires d'affilée = une surprise !"]]},
+ mem:{t:"Memory",l:[["🧠","Retourne deux cartes : une image (ou le mot français) et le mot anglais qui va avec."],["💡","Retiens où sont les cartes et essaie de battre ton record de temps !"]]},
+ chrono:{t:"Défi chrono",l:[["⏱️","Réponds le plus vite possible pendant 60 secondes."],["💡","Une erreur te coûte 3 secondes. 10 bonnes réponses et un nouveau record = une surprise !"]]},
+ my:{t:"Mes mots de la semaine",l:[["📝","Ajoute les mots de ta leçon : le mot anglais et sa traduction."],["💡","Dès 4 mots, tu as les flashcards, le quiz et le memory. L'image s'ajoute toute seule quand l'appli connaît le mot."]]}
+};
+const seen=k=>(S.seen||{})[k];
+function help(k,then){const H=HELP[k];S.seen=S.seen||{};S.seen[k]=1;save();
+ const o=document.createElement("div");o.id="help";
+ o.innerHTML=`<div class="hbox" role="dialog" aria-modal="true" aria-label="Aide"><h2 class="f">${H.t}</h2>${H.l.map(([i,x])=>`<div class="hl"><span>${i}</span><p>${x}</p></div>`).join("")}<button class="btn" id="hok" style="width:100%;margin-top:14px">C'est parti !</button></div>`;
+ document.body.append(o);const close=()=>{o.remove();then&&then()};$("hok").onclick=close;o.onclick=e=>{if(e.target===o)close()};$("hok").focus()}
+const autoHelp=k=>{if(!seen(k))help(k)};
+const qBtn=k=>`<button class="qb" data-h="${k}" aria-label="Aide">?</button>`;
+app.addEventListener("click",e=>{const b=e.target.closest(".qb");if(b)help(b.dataset.h)});
+const KHELP={verbs:"verbs",phrasal:"phrasal",vocab:"vocab",phrases:"phrases"};
+/* ---------- Écrans ---------- */
+function home(){const last=S.ding.slice(-3).reverse();
+ app.innerHTML=`<div class="toprow"><span class="hint">Choisis un thème</span>${qBtn("home")}</div><div class="hero">${HOME.map((h,i)=>`<button class="trk" data-t="${i}"><span class="big">${h.big}</span><span><h2>${h.name}</h2><small>${h.sub} · ${starSum(h.tr)}/${starMax(h.tr)} ★</small></span></button>`).join("")}</div>
+ ${total()?`<button class="btn pk" id="rev" style="width:100%">Réviser mes erreurs (${total()})</button>`:""}
+ <div class="dcard" id="dhome"><div class="dn f">${S.ding.length}</div><div><h3 class="f">« That's insane, Édouard! »</h3>
+  <p>${S.ding.length?"Dernière : "+esc(last[0].r):"Tu n'en as pas encore. À toi de la décrocher !"}</p>
+  <details><summary>Comment en gagner ?</summary><p>Débloquer un niveau · 3 étoiles à un niveau ou une situation · déjouer tous les pièges · battre son record au chrono (10 ou plus) · 3, 7, 14 ou 30 jours d'affilée · passer un rang · chaque palier de 25 mots maîtrisés · 5 pendus gagnés d'affilée.</p>${last.length>1?`<p>Précédentes : ${last.slice(1).map(x=>esc(x.r)).join(" · ")}</p>`:""}</details></div></div>
+ <h2 class="sec">Badges</h2><div class="badges">${BADGES.map(([id,n])=>`<span class="bdg ${S.badges.includes(id)?"on":""}">${n}</span>`).join("")}</div>
+ <p class="note">Pour débloquer le niveau suivant, il te faut 2 étoiles (80 % de bonnes réponses). Les mots que tu rates reviennent plus souvent, et ceux que tu connais reviennent de plus en plus tard (1, 2, 4, 7 puis 15 jours). Un mot est « maîtrisé » quand tu l'as réussi 3 fois, à quelques jours d'écart. Ta progression est enregistrée sur ce téléphone.<br>Les listes suivent le programme du collège (niveau A2) puis celui du lycée, en commençant par les mots et les phrases de tous les jours.</p>`;
+ app.querySelectorAll(".trk").forEach(b=>b.onclick=()=>HOME[+b.dataset.t].open());
+ if($("rev"))$("rev").onclick=review;autoHelp("home");
+}
+const backOf=T=>T.parent==="vocab"?vocabHome:T.parent==="phrases"?phrasesHome:home;
+function tile(T,extra){const st=starSum([T]),mx=starMax([T]),all=T.data.flat(),m=mastered(T,all);
+ return`<button class="famb tb" data-id="${T.id}"><span class="ti">${T.icon}</span><b>${esc(T.name)}</b><small>${st}/${mx} ★ · maîtrisés ${m}/${all.length}${extra||""}</small><span class="mbar"><i style="width:${all.length?m/all.length*100:0}%"></i></span></button>`}
+function vocabHome(){
+ app.innerHTML=`<div class="toprow"><button class="back" id="bk">← Accueil</button>${qBtn("vocab")}</div><h2 style="font-size:30px;margin-bottom:6px">Vocabulaire en images</h2>
+ <p class="hint" style="margin:0 0 14px">Chaque thème commence par les mots de tous les jours, puis monte jusqu'au lycée.</p>
+ <div class="specials"><button class="sp" id="g_my"><span>📝</span>Mes mots de la semaine<small>${S.my.length} mot${S.my.length>1?"s":""}</small></button><button class="sp" id="g_hang"><span>🪢</span>Pendu<small>${S.hang||0} gagnés</small></button><button class="sp" id="g_faux"><span>🎭</span>Faux amis<small>${starsH(S.stars.faux||0)}</small></button><button class="sp" id="g_plur"><span>👥</span>Pluriels irréguliers<small>${starsH(S.stars.plur||0)}</small></button></div>
+ <div class="fams" style="margin-top:14px">${T_VOC.map(T=>tile(T)).join("")}</div>`;
+ $("bk").onclick=home;$("g_my").onclick=myWords;$("g_hang").onclick=hangman;$("g_faux").onclick=faux;$("g_plur").onclick=plur;
+ app.querySelectorAll(".tb").forEach(b=>b.onclick=()=>levels(ALL.find(t=>t.id===b.dataset.id)));autoHelp("vocab")}
+function phrasesHome(){
+ app.innerHTML=`<div class="toprow"><button class="back" id="bk">← Accueil</button>${qBtn("phrases")}</div><h2 style="font-size:30px;margin-bottom:6px">Phrases du quotidien</h2>
+ <p class="hint" style="margin:0 0 14px">Les phrases qu'on dit tous les jours à la maison, à l'école ou avec les amis. Remets les mots dans l'ordre, écoute, puis écris-les toute seule.</p>
+ <form id="ns" class="addf ns"><input id="s_name" placeholder="Nouvelle situation (ex. : Au téléphone)" autocomplete="off" required maxlength="40"><input id="s_icon" placeholder="Emoji (facultatif)" autocomplete="off" maxlength="8"><button class="btn pk">+ Créer une situation</button></form>
+ <div class="fams" style="margin-top:14px">${SITS.map(T=>tile(T)).join("")}</div>`;
+ $("bk").onclick=home;app.querySelectorAll(".tb").forEach(b=>b.onclick=()=>levels(ALL.find(t=>t.id===b.dataset.id)));
+ $("ns").onsubmit=e=>{e.preventDefault();const name=$("s_name").value.trim();if(!name)return;
+  const c={id:Date.now().toString(36),name,icon:$("s_icon").value.trim()||"⭐",items:[]};S.sit.push(c);save();sitEdit(mkSit(c))};autoHelp("phrases")}
+function sitEdit(T,arm){const own=T.custom?T.custom.items:(S.extra[T.id]=S.extra[T.id]||[]);
+ app.innerHTML=`<button class="back" id="bk">← ${esc(T.name)}</button><h2 style="font-size:28px;margin-bottom:6px">${esc(T.icon)} ${esc(T.name)}</h2>
+ <p class="hint" style="margin:0 0 12px">Ajoute les phrases qui t'ont manqué. Tu peux donner une deuxième façon de le dire : les deux seront acceptées dans le quiz.</p>
+ <form id="ap" class="addf"><input id="p_fr" placeholder="En français (ex. : Je te rappelle plus tard.)" autocomplete="off" required><input id="p_en" placeholder="En anglais (ex. : I'll call you back later.)" autocomplete="off" spellcheck="false" required><input id="p_en2" placeholder="Autre façon de le dire (facultatif)" autocomplete="off" spellcheck="false"><button class="btn">Ajouter la phrase</button></form>
+ <h3 class="sec">${T.custom?"Phrases de cette situation":"Phrases que tu as ajoutées"} (${own.length})</h3>
+ <div class="famlist">${own.map((p,i)=>`<div class="fi myw"><button class="spk" data-s="${i}" aria-label="Écouter">🔊</button><span><b>${esc(p[0])}</b><br><span>${esc(alts(p[1]).join(" / "))}</span></span><button class="del" data-i="${i}" aria-label="Supprimer">✕</button></div>`).join("")||"<p class='hint'>Pas encore de phrase.</p>"}</div>
+ ${own.length&&own.length<4&&T.custom?`<p class="hint">Encore ${4-own.length} phrase${4-own.length>1?"s":""} pour débloquer le quiz.</p>`:""}
+ <div class="row" style="margin-top:18px"><button class="btn" id="go">Terminé</button>${T.custom?`<button class="btn ${arm?"pk":"gh"}" id="dels">${arm?"Confirmer la suppression":"Supprimer la situation"}</button>`:""}</div>`;
+ const done=()=>levels(T);$("bk").onclick=done;$("go").onclick=done;
+ const sync=()=>{if(!T.custom)T.data[0]=T.base.concat(own);save()};
+ $("ap").onsubmit=e=>{e.preventDefault();const cl=s=>s.replace(/\|/g," ").replace(/\s+/g," ").trim();const fr=cl($("p_fr").value),en=cl($("p_en").value),en2=cl($("p_en2").value);if(!fr||!en)return;
+  own.push([fr,en2?en+"|"+en2:en]);sync();sitEdit(T);$("p_fr").focus();toast("Phrase ajoutée")};
+ app.querySelectorAll(".del").forEach(b=>b.onclick=()=>{own.splice(+b.dataset.i,1);sync();sitEdit(T)});
+ app.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>say(alts(own[+b.dataset.s][1])[0]));
+ if($("dels"))$("dels").onclick=()=>{if(!arm)return sitEdit(T,1);S.sit=S.sit.filter(c=>c!==T.custom);[ALL,SITS].forEach(a=>{const i=a.indexOf(T);if(i>=0)a.splice(i,1)});save();phrasesHome()}}
+function levels(T){const k=T.kind,single=T.data.length===1;
+ app.innerHTML=`<div class="toprow"><button class="back" id="bk">← Retour</button>${qBtn(KHELP[k])}</div><h2 style="font-size:30px;margin-bottom:14px">${T.icon?T.icon+" ":""}${esc(T.name)}</h2>
+ ${k==="verbs"||k==="phrasal"?`<button class="trap" id="trap"><span style="font-size:34px">⚠️</span><span><h3>${k==="phrasal"?"Phrasal verbs pièges":"Verbes pièges"}</h3><small>${k==="phrasal"?"look for/after/up, put on/off/away, give up/in/back…":"fall/feel, bring/buy, lie/lay, rise/raise…"} · ${starsH(S.stars[k==="phrasal"?"ptraps":"traps"]||0)}</small></span></button>`:""}
+ ${k==="phrases"?`<button class="trap fam" id="sed"><span style="font-size:34px">✏️</span><span><h3>Ajouter des phrases</h3><small>${T.custom?"Ta situation : ajoute, écoute ou supprime des phrases":"Complète cette situation avec tes propres phrases"}</small></span></button>`:""}
+ ${k==="phrasal"?`<button class="trap fam" id="fam"><span style="font-size:34px">👪</span><span><h3>Familles de verbes</h3><small>get, look, take, put, turn… avec toutes leurs particules</small></span></button>`:""}
+ <div class="lvl">${T.data.map((items,l)=>{const ok=unlocked(T,l)&&items.length>=(k==="phrases"?4:1),m=mastered(T,items),rec=S.rec[T.id+l],mem=S.rec["mem"+T.id+l];
+  return`<div class="lv ${ok?"":"lock"}"><div><h3>${esc(T.lv[l])}</h3><p>${items.length} ${T.unit}${ok?"":items.length<4&&k==="phrases"?" · ajoute au moins 4 phrases pour jouer":" · bloqué : 2 ★ au niveau précédent"}</p>
+  <div class="mast">Maîtrisés : ${m}/${items.length}${rec?" · record chrono : "+rec:""}${mem?" · memory : "+mem+" s":""}</div><div class="mbar"><i style="width:${items.length?m/items.length*100:0}%"></i></div></div>
+  <div class="stars">${starsH(S.stars[T.id+l]||0)}</div>
+  <div class="modes"><button class="btn gh" data-m="f" data-l="${l}" ${ok?"":"disabled"}>Flashcards</button><button class="btn" data-m="q" data-l="${l}" ${ok?"":"disabled"}>Quiz · 10</button>${k!=="phrases"?`<button class="btn pk" data-m="c" data-l="${l}" ${ok?"":"disabled"}>Chrono 60 s</button>`:""}${k==="vocab"?`<button class="btn gh" data-m="m" data-l="${l}" ${ok?"":"disabled"}>Memory</button>`:""}</div></div>`}).join("")}</div>`;
+ $("bk").onclick=backOf(T);if($("trap"))$("trap").onclick=()=>traps(k==="phrasal");if($("fam"))$("fam").onclick=families;if($("sed"))$("sed").onclick=()=>sitEdit(T);
+ app.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const l=+b.dataset.l,m=b.dataset.m;m==="f"?flash(T,l):m==="q"?quiz(T,l):m==="c"?chrono(T,l):memory(T,l)});autoHelp(KHELP[k]);
+}
+const fill=s=>s[1].replace("___",s[0]);
+const prompt=w=>w[0]?`<div class="e">${w[0]}</div>`:`<div class="w f" style="font-size:clamp(28px,8vw,40px)">« ${esc(w[2])} »</div>`;
+function front(T,it){const k=T.kind;return k==="verbs"?`<div class="t">Base verbale</div><div class="w f">${esc(it[0])}</div><div class="t">${esc(it[3])}</div>`:
+ k==="phrasal"?`<div class="w f">${esc(it[0])}</div><div class="hint">Que veut dire ce phrasal verb ?</div>`:
+ k==="phrases"?`<div class="w f" style="font-size:clamp(24px,6.5vw,34px)">${esc(it[0])}</div><div class="hint">Comment le dire en anglais ?</div>`:`${prompt(it)}<div class="hint">Comment dit-on en anglais ?</div>`}
+function back(T,it){const k=T.kind;return k==="verbs"?`<div class="t">Prétérit</div><div class="w f">${esc(it[1])}</div><div class="t">Participe passé</div><div class="w f">${esc(it[2])}</div>${SENT[it[0]]?`<div class="ex">${esc(SENT[it[0]][1].replace("___",SENT[it[0]][0]))}</div>`:""}`:
+ k==="phrasal"?`<div class="w f">${esc(it[1])}</div>${it[4].map(s=>`<div class="ex">${esc(fill(s))}</div>`).join("")}<div class="t">${it[3]?"Séparable : "+esc(it[0].split(" ")[0]+" it "+it[0].split(" ").slice(1).join(" ")):"Inséparable"}</div>`:
+ k==="phrases"?`<div class="w f" style="font-size:clamp(24px,6.5vw,34px)">${esc(alts(it[1])[0])}</div>${alts(it[1]).length>1?`<div class="t">ou : ${esc(alts(it[1]).slice(1).join(" / "))}</div>`:""}`:
+ `<div class="w f">${esc(vars(it[1]).join(" / "))}</div><div class="t">${esc(it[2])}</div>`}
+const spoken=(T,it)=>T.kind==="verbs"?it.slice(0,3).join(", "):T.kind==="phrasal"?it[0]+". "+fill(it[4][0]):T.kind==="phrases"?alts(it[1])[0]:en0(it);
+function flash(T,l){const items=pick(T,T.data[l],99);let i=0,known=0;
+ const draw=()=>{if(i>=items.length){tick();const nb=checkBadges();save();hud();
+   app.innerHTML=`<div class="res"><h2>Paquet terminé !</h2><p>Tu connaissais ${known} carte${known>1?"s":""} sur ${items.length}.</p>${nb.map(n=>`<span class="new">Nouveau badge : ${esc(n)}</span>`).join("")}<div class="row" style="margin-top:20px"><button class="btn gh" id="a">Recommencer</button><button class="btn" id="b">Passer au quiz</button></div></div>`;
+   $("a").onclick=()=>flash(T,l);$("b").onclick=()=>quiz(T,l);flushDing();return}
+  const it=items[i];
+  app.innerHTML=`<button class="back" id="bk">← ${esc(T.lv[l])}</button><div class="prog"><i style="width:${i/items.length*100}%"></i></div>
+  <div class="fc" id="fc"><div class="in"><div class="face">${front(T,it)}<div class="hint">Touche la carte pour la retourner</div></div><div class="face bk">${back(T,it)}</div></div></div>
+  <div class="row" style="margin-bottom:12px"><button class="spk" id="sp">Écouter</button></div>
+  <div class="row"><button class="btn pk" id="no">À revoir</button><button class="btn" id="yes">Je savais</button></div>`;
+  $("bk").onclick=()=>T===T_MY?myWords():levels(T);$("fc").onclick=()=>$("fc").classList.toggle("flip");$("sp").onclick=()=>say(spoken(T,it));
+  const nx=k=>{S.cards++;gain(k?2:1);learn(T,it,k);markWrong(T.id+l,idOf(T,it),k);if(k)known++;save();i++;draw()};
+  $("yes").onclick=()=>nx(1);$("no").onclick=()=>nx(0)};
+ draw()}
+
+/* ---------- Génération des questions ---------- */
+const slotOf=(v,a)=>vars(v[1]).includes(a)?vars(v[1]):vars(v[2]).includes(a)?vars(v[2]):[a];
+const PARTS=[...new Set(PHRASAL.flat().map(p=>p[0].split(" ").slice(1).join(" ")))];
+const split=f=>{const w=f.split(" ");return[w[0],w.slice(1).join(" ")]};
+function partOpts(ans,n){return shuf([ans,...shuf(PARTS.filter(p=>p!==ans&&p.split(" ").length===ans.split(" ").length)).slice(0,n)])}
+function pronQ(p){const[noun,pro]=p[2].split("|"),[v,rest]=split(p[0]),good=p[3]?`${v} ${pro} ${rest}`:`${p[0]} ${pro}`,bad=p[3]?`${p[0]} ${pro}`:`${v} ${pro} ${rest}`;
+ return{lab:`Remplace « ${noun} » par « ${pro} »`,big:p[0]+" "+noun,small:1,type:"c",opts:shuf([good,bad]),ans:[good],show:good,say:good,
+  expl:p[3]?"Séparable : le pronom se place entre le verbe et la particule.":"Inséparable : le pronom se place après la particule."}}
+function phrQ(p,pool,l,r){const others=n=>shuf(pool.filter(x=>x!==p)).slice(0,n),s=rnd(p[4]),[vb,part]=split(s[0]),typ=l>=2&&Math.random()<.5;
+ if(r<.2)return typ?{lab:"Écris le phrasal verb qui veut dire",big:"« "+p[1]+" »",type:"t",ans:[p[0]],show:p[0],say:p[0]}
+  :{lab:"Quel phrasal verb veut dire",big:"« "+p[1]+" »",type:"c",opts:shuf([p[0],...others(3).map(x=>x[0])]),ans:[p[0]],show:p[0],say:p[0]};
+ if(r<.42)return typ?{lab:"Complète la phrase (verbe bien conjugué + particule)",big:s[1],small:1,sub:p[1],type:"t",ans:[s[0]],show:fill(s),say:fill(s)}
+  :{lab:"Complète la phrase",big:s[1],small:1,type:"c",opts:shuf([s[0],...others(3).map(x=>rnd(x[4])[0])]),ans:[s[0]],show:fill(s),say:fill(s)};
+ if(r<.62)return typ?{lab:"Trouve la particule",big:s[1].replace("___",vb+" ___"),small:1,sub:p[1],type:"t",ans:[part],show:fill(s),say:fill(s)}
+  :{lab:"Trouve la particule",big:s[1].replace("___",vb+" ___"),small:1,sub:p[1],type:"c",opts:partOpts(part,3),ans:[part],show:fill(s),say:fill(s)};
+ if(r<.82)return l>=2?{lab:"Complète avec le verbe bien conjugué",big:s[1].replace("___","___ "+part),small:1,sub:p[1],type:"t",ans:[vb],show:fill(s),say:fill(s)}
+  :{lab:"Trouve le verbe",big:s[1].replace("___","___ "+part),small:1,sub:p[1],type:"c",opts:shuf([...new Set([vb,...others(5).map(x=>split(rnd(x[4])[0])[0])])].slice(0,4)),ans:[vb],show:fill(s),say:fill(s)};
+ return p[2]?pronQ(p):phrQ(p,pool,l,.1)}
+function verbQ(v,pool,l,r){const others=n=>shuf(pool.filter(x=>x!==v)).slice(0,n),s=SENT[v[0]],hi=l>=3;
+ if(s&&r<.25)return{lab:"Complète avec la bonne forme de « "+v[0]+" »",big:s[1],small:1,type:"t",ans:slotOf(v,s[0]),show:s[1].replace("___",s[0]),say:s[1].replace("___",s[0])};
+ if(r<(hi?.6:.45))return{lab:"Donne le prétérit et le participe passé de",big:v[0],sub:v[3],type:"t2",ans:vars(v[1]),ans2:vars(v[2]),show:v[1]+" · "+v[2],say:v.slice(0,3).join(", ")};
+ if(r<(hi?.72:.62))return{lab:"Écris le prétérit de",big:v[0],sub:v[3],type:"t",ans:vars(v[1]),show:v[1],say:v[1]};
+ if(r<(hi?.84:.79))return{lab:"Écris le participe passé de",big:v[0],sub:v[3],type:"t",ans:vars(v[2]),show:v[2],say:v[2]};
+ if(r<.92)return{lab:"Quelle est la base verbale de",big:vars(v[1])[0],type:"c",opts:shuf([v[0],...others(3).map(x=>x[0])]),ans:[v[0]],show:v[0],say:v.slice(0,3).join(", ")};
+ return{lab:"Comment dit-on en anglais",big:"« "+v[3]+" »",type:"c",opts:shuf([v[0],...others(3).map(x=>x[0])]),ans:[v[0]],show:v[0],say:v[0]}}
+function vocQ(w,pool,l,r){const others=n=>shuf(pool.filter(x=>x!==w&&en0(x)!==en0(w))).slice(0,n),e=w[0],e0=en0(w),show=vars(w[1]).join(" / ")+" ("+w[2]+")",
+ P=e?{emo:e}:{big:"« "+w[2]+" »"},withE=pool.filter(x=>x[0]&&x!==w&&x[0]!==e);
+ const letters=e0.replace(/ /g,"").length;
+ if(r<.2)return{lab:"Comment dit-on en anglais ?",...P,type:"c",opts:shuf([e0,...others(3).map(en0)]),ans:[e0],show,say:e0};
+ if(r<.34)return e&&withE.length>=3?{lab:"Trouve l'image de",big:e0,type:"e",opts:shuf([e,...shuf(withE).slice(0,3).map(x=>x[0])]),ans:[e],show,say:e0}
+  :{lab:"Que veut dire",big:e0,type:"c",opts:shuf([w[2],...others(3).map(x=>x[2])]),ans:[w[2]],show,say:e0};
+ if(r<.5)return e&&withE.length>=3?{lab:"Écoute et choisis l'image",listen:e0,type:"e",opts:shuf([e,...shuf(withE).slice(0,3).map(x=>x[0])]),ans:[e],show,say:e0}
+  :{lab:"Écoute : que veut dire ce mot ?",listen:e0,type:"c",opts:shuf([w[2],...others(3).map(x=>x[2])]),ans:[w[2]],show,say:e0};
+ if(r<.64)return{lab:"Dictée : écris le mot que tu entends",listen:e0,type:"t",ans:vars(w[1]),show,say:e0};
+ if(r<.82&&letters>=3&&letters<=14)return{lab:"Remets les lettres dans l'ordre",...P,type:"a",word:e0,ans:[e0],show,say:e0};
+ return{lab:"Écris le mot anglais",...P,type:"t",ans:vars(w[1]),show,say:e0}}
+function sitQ(p,pool,l,r){const A=alts(p[1]),a0=A[0],others=n=>shuf(pool.filter(x=>x!==p)).slice(0,n).map(x=>alts(x[1])[0]);
+ if(r<.45)return{lab:"Remets les mots dans l'ordre",big:p[0],small:1,type:"w",words:a0.replace(/[.!?,]/g,"").split(" "),ans:A,show:a0,say:a0};
+ if(r<.68)return{lab:"Comment dit-on ?",big:p[0],small:1,type:"c",opts:shuf([a0,...others(2)]),ans:[a0],show:a0,say:a0};
+ if(r<.82)return{lab:"Écoute : que veut dire cette phrase ?",listen:a0,type:"c",opts:shuf([p[0],...shuf(pool.filter(x=>x!==p)).slice(0,2).map(x=>x[0])]),ans:[p[0]],show:a0+" = "+p[0],say:a0};
+ return{lab:"Écris la phrase en anglais",big:p[0],small:1,type:"t",ans:A,show:a0,say:a0,sent:1}}
+function makeQ(T,it,pool,l){const r=Math.random(),k=T.kind;
+ return k==="verbs"?verbQ(it,pool,l,r):k==="phrasal"?phrQ(it,pool,l,r):k==="phrases"?sitQ(it,pool,l,r):vocQ(it,pool,l,r)}
+const norm=s=>s.toLowerCase().replace(/[’']/g,"'").replace(/\s+/g," ").trim();
+const CONTR=[[/\bcan't\b/g,"can not"],[/\bcannot\b/g,"can not"],[/\bwon't\b/g,"will not"],[/n't\b/g," not"],[/'m\b/g," am"],[/'re\b/g," are"],[/'ve\b/g," have"],[/'ll\b/g," will"],[/'d\b/g," would"],[/\bit's\b/g,"it is"],[/\bwhat's\b/g,"what is"],[/\bwho's\b/g,"who is"],[/\bdinner's\b/g,"dinner is"],[/\bwe're\b/g,"we are"],[/\bo'clock\b/g,"oclock"]];
+const normS=s=>{let x=norm(s).replace(/o'clock/g,"oclock").replace(/[.,!?;:"«»—–]/g," ");for(const[a,b]of CONTR)x=x.replace(a,b);return x.replace(/-/g," ").replace(/\s+/g," ").trim()};
+const same=(q,v)=>q.ans.some(a=>q.sent||q.type==="w"?normS(a)===normS(v):norm(a)===norm(v));
+const qHTML=q=>`<div class="q"><div class="lab">${esc(q.lab)}</div>${q.emo?`<div class="emo">${q.emo}</div>`:""}${q.big?`<div class="big f" style="${q.small?"font-size:clamp(22px,6vw,30px)":""}">${esc(q.big)}</div>`:""}${q.sub?`<div class="lab">(${esc(q.sub)})</div>`:""}${q.listen?`<button class="spk" id="lis" style="margin-top:10px;font-size:18px;padding:10px 22px">🔊 Écouter</button>`:""}</div>
+ ${q.type==="t"?`<form class="typ" id="fm"><input id="in" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Ta réponse…"><button class="btn">OK</button></form>`:
+  q.type==="t2"?`<form id="fm"><div class="two"><label>Prétérit<input id="in" autocomplete="off" autocapitalize="none" spellcheck="false"></label><label>Participe passé<input id="in2" autocomplete="off" autocapitalize="none" spellcheck="false"></label></div><button class="btn" style="width:100%">Valider</button></form>`:
+  q.type==="a"||q.type==="w"?`<div class="built" id="built"></div><div class="tiles" id="tiles">${(q.type==="a"?shuf(q.word.replace(/ /g,"").split("")):shuf(q.words)).map((c,i)=>`<button data-i="${i}">${esc(c)}</button>`).join("")}</div><div class="row" style="margin-top:10px"><button class="btn gh" id="undo">Effacer</button><button class="btn" id="ok">Valider</button></div>`:
+  `<div class="ch ${q.type==="e"?"emo":""}">${q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}`;
+function bindQ(q,cb){
+ if(q.listen){$("lis").onclick=()=>say(q.listen);setTimeout(()=>say(q.listen),250)}
+ if(q.type==="t"){if(!q.listen)$("in").focus();$("fm").onsubmit=e=>{e.preventDefault();const v=$("in").value;if(v.trim()){$("in").disabled=true;cb(same(q,v))}}}
+ else if(q.type==="t2"){$("in").focus();$("in").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("in2").focus()}};
+  $("fm").onsubmit=e=>{e.preventDefault();const a=$("in").value,b=$("in2").value;if(!a.trim()||!b.trim())return;$("in").disabled=$("in2").disabled=true;
+   cb(q.ans.some(x=>norm(x)===norm(a))&&q.ans2.some(x=>norm(x)===norm(b)))}}
+ else if(q.type==="a"||q.type==="w"){const seq=[],tb=[...app.querySelectorAll("#tiles button")],sep=q.type==="a"?"":" ";
+  const show=()=>{$("built").textContent=seq.map(b=>b.textContent).join(sep)||"…";tb.forEach(b=>b.disabled=seq.includes(b))};
+  const done=()=>{tb.forEach(b=>b.disabled=true);$("undo").disabled=$("ok").disabled=true;const v=seq.map(b=>b.textContent).join(sep);
+   cb(q.type==="a"?norm(v)===norm(q.word.replace(/ /g,"")):same(q,v))};
+  tb.forEach(b=>b.onclick=()=>{seq.push(b);show();if(seq.length===tb.length&&q.type==="a")done()});
+  $("undo").onclick=()=>{seq.pop();show()};$("ok").onclick=()=>{if(seq.length)done()};show()}
+ else app.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>{const ok=q.ans.includes(b.dataset.o);
+  app.querySelectorAll(".ch button").forEach(x=>{x.disabled=true;if(q.ans.includes(x.dataset.o))x.classList.add("ok")});if(!ok)b.classList.add("ko");cb(ok,b)})}
+
+/* moteur de quiz générique */
+function run(cfg){
+ let i=0,good=0,combo=0,xp=0;const Q=cfg.qs;
+ const draw=()=>{if(i>=Q.length)return end();const{it,q}=Q[i];
+  app.innerHTML=`<button class="back" id="bk">← Quitter</button><div class="prog"><i style="width:${i/Q.length*100}%"></i></div><div class="combo" id="cb">${combo>=3?"Combo x"+combo+" !":""}</div>${qHTML(q)}<div class="fb" id="fb"></div>`;
+  $("bk").onclick=cfg.back;
+  bindQ(q,ok=>{let g=0;if(ok){good++;combo++;g=10+(combo>=3?5:0);xp+=g;gain(g);S.bestCombo=Math.max(S.bestCombo,combo)}else combo=0;
+   cfg.answer&&cfg.answer(it,ok);save();
+   const fb=$("fb");fb.className="fb "+(ok?"ok":"ko");
+   fb.innerHTML=(ok?"Bravo ! +"+g+" XP":"Pas tout à fait…")+`<br>Réponse : <b>${esc(q.show)}</b>${q.expl?`<div class="expl">${esc(q.expl)}</div>`:""}<div class="row" style="margin-top:10px"><button class="spk" id="sp2">Écouter</button><button class="btn" id="nx">Suivant</button></div>`;
+   $("cb").textContent=combo>=3?"Combo x"+combo+" !":"";
+   $("sp2").onclick=()=>say(q.say);$("nx").onclick=()=>{i++;draw()};$("nx").focus();say(q.say)})};
+ const end=()=>{const pct=good/Q.length,st=pct>=1?3:pct>=.8?2:pct>=.6?1:0;tick();S.quizzes++;if(pct>=1)S.perfect++;
+  let unl="";if(cfg.starKey){const before=S.stars[cfg.starKey]||0;if(st>before){S.stars[cfg.starKey]=st;
+   if(before<2&&st>=2&&cfg.next){unl=cfg.next+" débloqué !";addDing(unl,/Terminale/.test(unl))}
+   if(st===3)addDing("3 étoiles : "+(cfg.title||"niveau parfait"),false)}}
+  const nb=checkBadges();save();hud();if(st===3&&!pend.length)confetti();
+  app.innerHTML=`<div class="res"><div class="s">${starsH(st)}</div><h2>${["Continue, tu vas y arriver !","Pas mal !","Très bien !","Parfait !"][st]}</h2><p>${good}/${Q.length} bonnes réponses · +${xp} XP</p>
+  ${unl?`<span class="new">${esc(unl)}</span>`:""}${nb.map(n=>`<span class="new">Nouveau badge : ${esc(n)}</span>`).join("")}
+  <div class="row" style="margin-top:20px"><button class="btn gh" id="a">Retour</button><button class="btn" id="b">Rejouer</button></div></div>`;
+  $("a").onclick=cfg.back;$("b").onclick=cfg.replay;flushDing()};
+ draw()}
+function quiz(T,l){const pool=T.data[l],key=T.id+l,big=T.kind==="vocab"?T.data.flat():pool;
+ run({qs:pick(T,pool,10).map(it=>({it,q:makeQ(T,it,big.length>=pool.length?big:pool,l)})),starKey:T===T_MY?null:key,next:T.lv[l+1]&&T.name+" · "+T.lv[l+1],title:T.name+" · "+T.lv[l],
+  back:()=>T===T_MY?myWords():levels(T),replay:()=>quiz(T,l),answer:(it,ok)=>{learn(T,it,ok);markWrong(key,idOf(T,it),ok)}})}
+function traps(isP){if(!seen(isP?"ptraps":"traps"))return help(isP?"ptraps":"traps",()=>traps(isP));const L=isP?PTRAPS:TRAPS,k=isP?"ptraps":"traps",clean=t=>t[0].replace("___",t[1]).replace(/ \([^)]*\)$/,"");
+ run({qs:shuf(L).slice(0,10).map(t=>({it:t,q:{lab:"Choisis la bonne forme",big:t[0],small:1,type:"c",opts:shuf(t[2]),ans:[t[1]],show:clean(t),say:clean(t),expl:t[3]}})),
+  starKey:k,title:isP?"tous les pièges des phrasal verbs":"tous les pièges des verbes",back:()=>levels(isP?T_PHR:T_VERBS),replay:()=>traps(isP)})}
+function faux(){if(!seen("faux"))return help("faux",faux);const qs=shuf(FAUX).slice(0,10).map(f=>{const o=shuf([f[1],f[2],...shuf(FAUX.filter(x=>x!==f)).slice(0,1).map(x=>x[1])]);
+  return{it:f,q:{lab:"Attention, faux ami ! Que veut dire",big:f[0],type:"c",opts:o,ans:[f[1]],show:f[0]+" = "+f[1],say:f[0],expl:"Piège : "+f[3]}}});
+ run({qs,starKey:"faux",title:"tous les faux amis démasqués",back:vocabHome,replay:faux})}
+function plur(){if(!seen("plur"))return help("plur",plur);const qs=shuf(PLUR).slice(0,10).map(p=>{const typ=Math.random()<.5;
+  const o=[...new Set([p[2],p[1]+"s",p[1]+"es",p[2]===p[1]?p[1]+"s":p[2]+"s"])].slice(0,3);
+  return{it:p,q:typ?{lab:"Écris le pluriel de",emo:p[0],big:p[1],sub:p[3],type:"t",ans:[p[2]],show:"one "+p[1]+" → two "+p[2],say:"one "+p[1]+", two "+p[2]}
+   :{lab:"Quel est le pluriel de",emo:p[0],big:p[1],sub:p[3],type:"c",opts:shuf(o),ans:[p[2]],show:"one "+p[1]+" → two "+p[2],say:"one "+p[1]+", two "+p[2]}}});
+ run({qs,starKey:"plur",title:"pluriels irréguliers",back:vocabHome,replay:plur})}
+function review(){
+ for(const T of ALL){const items=[],keys={};T.data.forEach((lv,l)=>{const k=T.id+l;for(const id of S.wrong[k]||[]){const it=lv.find(x=>idOf(T,x)===id);if(it){items.push([it,l]);keys[id]=k}}});
+  if(items.length){const pool=T.data.flat();
+   run({qs:shuf(items).slice(0,10).map(([it,l])=>({it,q:makeQ(T,it,pool,l)})),back:home,replay:review,
+    answer:(it,ok)=>{learn(T,it,ok);const id=idOf(T,it);if(ok)markWrong(keys[id],id,true)}});return}}
+ toast("Rien à réviser, bravo !");home()}
+
+/* ---------- Familles de phrasal verbs ---------- */
+function famMap(){const m={};PHRASAL.forEach((lv,l)=>{if(unlocked(T_PHR,l))lv.forEach(p=>{const v=p[0].split(" ")[0];(m[v]=m[v]||[]).push(p)})});return m}
+function families(){const m=famMap(),fs=Object.entries(m).filter(([,a])=>a.length>=2).sort((a,b)=>b[1].length-a[1].length);
+ app.innerHTML=`<div class="toprow"><button class="back" id="bk">← Phrasal verbs</button>${qBtn("fam")}</div><h2 style="font-size:30px;margin-bottom:6px">Familles de verbes</h2>
+ <p class="hint" style="margin:0 0 14px">Un même verbe, des particules différentes… et un sens complètement différent. Les familles grandissent quand tu débloques des niveaux.</p>
+ <div class="fams">${fs.map(([v,a])=>`<button class="famb" data-v="${esc(v)}"><b class="f">${esc(v)}</b><small>${a.length} phrasal verbs</small></button>`).join("")||"<p>Débloque des niveaux pour voir les familles.</p>"}</div>`;
+ $("bk").onclick=()=>levels(T_PHR);app.querySelectorAll(".famb").forEach(b=>b.onclick=()=>famView(b.dataset.v));autoHelp("fam")}
+function famView(v){const a=famMap()[v];
+ app.innerHTML=`<button class="back" id="bk">← Familles</button><h2 style="font-size:34px;margin-bottom:12px">${esc(v)} + …</h2>
+ <div class="famlist">${a.map(p=>`<div class="fi"><b>${esc(p[0])}</b><span>${esc(p[1])}</span><i>${esc(fill(p[4][0]))}</i></div>`).join("")}</div>
+ <button class="btn" id="fq" style="width:100%;margin-top:16px">Quiz de la famille « ${esc(v)} »</button>`;
+ $("bk").onclick=families;$("fq").onclick=()=>famQuiz(v)}
+function famQuiz(v){const a=famMap()[v],parts=a.map(p=>split(p[0])[1]);
+ const opts=ans=>{const o=shuf(parts.filter(x=>x!==ans)).slice(0,3);while(o.length<2)o.push(rnd(PARTS.filter(x=>x!==ans&&!o.includes(x))));return shuf([ans,...o])};
+ const qs=shuf(a.flatMap(p=>{const pt=split(p[0])[1],s=rnd(p[4]),[vb]=split(s[0]);
+  return[{it:p,q:{lab:"Quelle particule pour dire « "+p[1]+" » ?",big:v+" ___",type:"c",opts:opts(pt),ans:[pt],show:p[0],say:p[0]}},
+   {it:p,q:{lab:"Trouve la particule",big:s[1].replace("___",vb+" ___"),small:1,type:"c",opts:opts(split(s[0])[1]),ans:[split(s[0])[1]],show:fill(s),say:fill(s)}}]})).slice(0,10);
+ run({qs,back:()=>famView(v),replay:()=>famQuiz(v),answer:(it,ok)=>learn(T_PHR,it,ok)})}
+
+/* ---------- Défi chrono 60 s ---------- */
+function chrono(T,l){if(!seen("chrono"))return help("chrono",()=>chrono(T,l));const pool=T.data[l],key=T.id+l,all=T.data.slice(0,l+1).flat(),k=T.kind;let score=0,left=60,tm;
+ const q1=()=>{const v=rnd(pool),r=Math.random(),oth=shuf(all.filter(x=>x!==v&&idOf(T,x)!==idOf(T,v))).slice(0,3);
+  if(k==="vocab")return v[0]?{v,lab:"Quel mot ?",emo:v[0],opts:shuf([en0(v),...oth.map(en0)]),ans:en0(v)}:{v,lab:"Comment dit-on « "+v[2]+" » ?",opts:shuf([en0(v),...oth.map(en0)]),ans:en0(v)};
+  if(k==="phrasal"){const s=rnd(v[4]),[vb,pt]=split(s[0]);
+   if(r<.5)return{v,lab:"« "+v[1]+" »",opts:shuf([v[0],...oth.map(x=>x[0])]),ans:v[0]};
+   return{v,lab:"Trouve la particule",big:s[1].replace("___",vb+" ___"),small:1,opts:partOpts(pt,3),ans:pt}}
+  if(r<.4)return{v,lab:"Prétérit de",big:v[0],opts:shuf([vars(v[1])[0],...oth.map(x=>vars(x[1])[0])]),ans:vars(v[1])[0]};
+  if(r<.8)return{v,lab:"Participe passé de",big:v[0],opts:shuf([vars(v[2])[0],...oth.map(x=>vars(x[2])[0])]),ans:vars(v[2])[0]};
+  return{v,lab:"Base verbale de",big:vars(v[1])[0],opts:shuf([v[0],...oth.map(x=>x[0])]),ans:v[0]}};
+ const draw=()=>{const q=q1();q.opts=[...new Set(q.opts)];while(q.opts.length<2)q.opts.push(q.ans+"s");
+  app.innerHTML=`<button class="back" id="bk">← Quitter</button><div class="timer" id="tm">${left} s</div><div class="combo">Score : ${score}${S.rec[key]?" · record "+S.rec[key]:""}</div>
+  <div class="q"><div class="lab">${esc(q.lab)}</div>${q.emo?`<div class="emo">${q.emo}</div>`:""}${q.big?`<div class="big f" style="${q.small?"font-size:clamp(20px,5.5vw,28px)":""}">${esc(q.big)}</div>`:""}</div><div class="ch">${q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  $("bk").onclick=()=>{clearInterval(tm);levels(T)};
+  app.querySelectorAll(".ch button").forEach(b=>b.onclick=()=>{const ok=b.dataset.o===q.ans;b.classList.add(ok?"ok":"ko");
+   if(ok){score++;gain(5)}else{left=Math.max(0,left-3);app.querySelectorAll(".ch button").forEach(x=>{if(x.dataset.o===q.ans)x.classList.add("ok")})}
+   learn(T,q.v,ok);app.querySelectorAll(".ch button").forEach(x=>x.disabled=true);setTimeout(()=>left>0&&draw(),ok?250:900)})};
+ const end=()=>{clearInterval(tm);tick();const prev=S.rec[key]||0,rec=score>prev;if(rec)S.rec[key]=score;if(rec&&score>=10)addDing("Record chrono : "+score+" en 60 secondes ("+T.name+")",score>=20);
+  const nb=checkBadges();save();hud();if(rec&&score>=5&&!pend.length)confetti();
+  app.innerHTML=`<div class="res"><h2>${rec?"Nouveau record !":"Temps écoulé !"}</h2><div class="s" style="color:var(--pink)">${score}</div><p>bonnes réponses en 60 secondes · +${score*5} XP<br>Une erreur coûte 3 secondes.</p>
+  ${nb.map(n=>`<span class="new">Nouveau badge : ${esc(n)}</span>`).join("")}<div class="row" style="margin-top:20px"><button class="btn gh" id="a">Retour</button><button class="btn" id="b">Rejouer</button></div></div>`;
+  $("a").onclick=()=>levels(T);$("b").onclick=()=>chrono(T,l);flushDing()};
+ tm=setInterval(()=>{left=Math.max(0,left-1);const e=$("tm");if(e)e.textContent=left+" s";if(left<=0)end()},1000);draw()}
+
+/* ---------- Memory : retrouver les paires image / mot ---------- */
+function memory(T,l){if(!seen("mem"))return help("mem",()=>memory(T,l));const items=pick(T,T.data[l],6),key="mem"+T.id+l,t0=Date.now();let open=[],found=0,moves=0,lock=false;
+ const cards=shuf(items.flatMap((w,i)=>[{i,c:w[0]||w[2],pic:!!w[0]},{i,c:en0(w),pic:false}]));
+ app.innerHTML=`<div class="toprow"><button class="back" id="bk">← Retour</button>${qBtn("mem")}</div><div class="combo" id="mi">Paires : 0/${items.length} · coups : 0${S.rec[key]?" · record "+S.rec[key]+" s":""}</div>
+ <div class="mem">${cards.map((c,j)=>`<button data-j="${j}" class="mc"><span>${esc(c.c)}</span></button>`).join("")}</div><p class="hint">Retourne deux cartes : une image (ou le mot français) et le mot anglais qui va avec.</p>`;
+ $("bk").onclick=()=>T===T_MY?myWords():levels(T);
+ const bs=[...app.querySelectorAll(".mc")];
+ bs.forEach((b,j)=>{const c=cards[j];if(c.pic)b.classList.add("pic");b.onclick=()=>{if(lock||b.classList.contains("up")||b.classList.contains("done"))return;
+  b.classList.add("up");open.push(j);if(!c.pic&&!/[^\x00-\x7F]/.test(c.c))say(c.c);
+  if(open.length===2){moves++;const[a,z]=open;open=[];
+   if(cards[a].i===cards[z].i){found++;bs[a].classList.add("done");bs[z].classList.add("done");gain(3);learn(T,items[cards[a].i],true);
+    if(found===items.length){const s=Math.round((Date.now()-t0)/1000),rec=!S.rec[key]||s<S.rec[key];if(rec)S.rec[key]=s;tick();const nb=checkBadges();save();
+     setTimeout(()=>{confetti();app.innerHTML=`<div class="res"><h2>${rec?"Nouveau record !":"Bravo !"}</h2><div class="s" style="color:var(--pink)">${s} s</div><p>${moves} coups · +${found*3} XP</p>${nb.map(n=>`<span class="new">Nouveau badge : ${esc(n)}</span>`).join("")}<div class="row" style="margin-top:20px"><button class="btn gh" id="a">Retour</button><button class="btn" id="b">Rejouer</button></div></div>`;
+      $("a").onclick=()=>T===T_MY?myWords():levels(T);$("b").onclick=()=>memory(T,l);flushDing()},500)}}
+   else{lock=true;setTimeout(()=>{bs[a].classList.remove("up");bs[z].classList.remove("up");lock=false},900)}
+   $("mi").textContent=`Paires : ${found}/${items.length} · coups : ${moves}${S.rec[key]?" · record "+S.rec[key]+" s":""}`}}})}
+
+/* ---------- Pendu ---------- */
+function hangman(){if(!seen("hang"))return help("hang",hangman);const pool=[...T_VOC.flatMap(T=>T.data.filter((_,l)=>unlocked(T,l)).flat()),...S.my].filter(w=>/^[a-z]{3,12}$/i.test(en0(w)));
+ const w=rnd(pool),word=en0(w).toLowerCase(),got=new Set(),T=T_VOC.find(t=>t.data.flat().includes(w))||T_MY;let lives=7;
+ const draw=()=>{const shown=[...word].map(c=>got.has(c)?c:"_").join(" "),win=[...word].every(c=>got.has(c)),lose=lives<=0;
+  app.innerHTML=`<div class="toprow"><button class="back" id="bk">← Vocabulaire</button>${qBtn("hang")}</div><div class="q">${w[0]?`<div class="emo">${w[0]}</div>`:""}<div class="lab">Indice : « ${esc(w[2])} »</div>
+  <div class="big f hang">${lose?esc([...word].join(" ")):esc(shown)}</div><div class="lives">${"●".repeat(lives)}<span class="o">${"●".repeat(7-lives)}</span></div></div>
+  ${win||lose?`<div class="fb ${win?"ok":"ko"}" style="display:block">${win?"Gagné ! +10 XP":"Perdu… le mot était <b>"+esc(word)+"</b>"}<div class="row" style="margin-top:10px"><button class="spk" id="sp">Écouter</button><button class="btn" id="nx">Mot suivant</button></div></div>`
+   :`<div class="kb">${"abcdefghijklmnopqrstuvwxyz".split("").map(c=>`<button data-c="${c}" ${got.has(c)?"disabled":""} class="${got.has(c)?(word.includes(c)?"ok":"ko"):""}">${c}</button>`).join("")}</div>`}`;
+  $("bk").onclick=vocabHome;
+  if(win||lose){if(!draw.done){draw.done=1;learn(T,w,win);if(win){S.hang=(S.hang||0)+1;S.hangRun=(S.hangRun||0)+1;gain(10);if(S.hangRun%5===0)addDing(S.hangRun+" pendus gagnés d'affilée !",S.hangRun>=10)}else S.hangRun=0;tick();checkBadges();save()}
+   say(word);$("sp").onclick=()=>say(word);$("nx").onclick=hangman;flushDing();return}
+  app.querySelectorAll(".kb button").forEach(b=>b.onclick=()=>{const c=b.dataset.c;got.add(c);if(!word.includes(c))lives--;draw()})};
+ if(!pool.length){toast("Débloque des mots pour jouer");return vocabHome()}draw()}
+
+/* ---------- Mes mots de la semaine ---------- */
+const findEmoji=en=>{const n=norm(en);for(const T of T_VOC)for(const w of T.data.flat())if(w[0]&&vars(w[1]).some(x=>norm(x)===n))return w[0];return""};
+function myWords(){
+ app.innerHTML=`<div class="toprow"><button class="back" id="bk">← Vocabulaire</button>${qBtn("my")}</div><h2 style="font-size:30px;margin-bottom:6px">📝 Mes mots de la semaine</h2>
+ <p class="hint" style="margin:0 0 12px">Ajoute les mots de ta leçon. L'appli crée les flashcards, le quiz et le memory. L'image est ajoutée toute seule quand le mot est connu.</p>
+ <form id="add" class="addf"><input id="w_en" placeholder="Mot anglais (ex. : get undressed)" autocomplete="off" autocapitalize="none" spellcheck="false" required><input id="w_fr" placeholder="Traduction (ex. : se déshabiller)" autocomplete="off" required><input id="w_em" placeholder="Emoji (facultatif)" autocomplete="off" maxlength="8"><button class="btn">Ajouter</button></form>
+ ${S.my.length>=4?`<div class="modes" style="margin:14px 0"><button class="btn gh" id="mf">Flashcards</button><button class="btn" id="mq">Quiz · 10</button><button class="btn gh" id="mm">Memory</button></div>`:`<p class="hint">Ajoute au moins 4 mots pour débloquer le quiz.</p>`}
+ <div class="famlist">${S.my.map((w,i)=>`<div class="fi myw"><span class="me">${w[0]||"·"}</span><span><b>${esc(w[1])}</b><br><span>${esc(w[2])}</span></span><button class="del" data-i="${i}" aria-label="Supprimer">✕</button></div>`).join("")}</div>`;
+ $("bk").onclick=vocabHome;
+ $("add").onsubmit=e=>{e.preventDefault();const en=$("w_en").value.trim(),fr=$("w_fr").value.trim();if(!en||!fr)return;
+  if(S.my.some(w=>norm(w[1])===norm(en)))return toast("Ce mot est déjà dans ta liste");S.my.push([$("w_em").value.trim()||findEmoji(en),en,fr]);save();myWords();$("w_en").focus()};
+ app.querySelectorAll(".del").forEach(b=>b.onclick=()=>{S.my.splice(+b.dataset.i,1);save();myWords()});
+ if($("mf")){$("mf").onclick=()=>flash(T_MY,0);$("mq").onclick=()=>quiz(T_MY,0);$("mm").onclick=()=>memory(T_MY,0)}autoHelp("my")}
+
+/* confettis */
+function confetti(n=120){const c=$("cf"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const cols=["#ff3d7f","#ffc93c","#2541b2","#18a058","#ffffff"];
+ const P=Array.from({length:n},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,v:2+Math.random()*4,r:Math.random()*6,c:cols[Math.random()*5|0],s:4+Math.random()*6}));let f=0;
+ const step=()=>{x.clearRect(0,0,c.width,c.height);for(const p of P){p.y+=p.v;p.x+=Math.sin(f/10+p.r);x.fillStyle=p.c;x.fillRect(p.x,p.y,p.s,p.s*1.6)}if(++f<170)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height)};
+ if(!matchMedia("(prefers-reduced-motion:reduce)").matches)step()}
+
+hud();home();
+}
+</script>
+</body>
+</html>
