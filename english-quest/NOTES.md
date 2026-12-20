@@ -73,6 +73,7 @@ La phrase reste toujours « That's insane, Édouard! » (demande de la propriét
 
 ## Idées proposées, pas encore faites
 - **Prévu (validé, à faire plus tard)** : sauvegarder / restaurer la progression avec un code à copier.
+- Mode **battle** (proposé, mis de côté par la propriétaire) : défi par code partagé, mêmes 10 questions sur deux téléphones, sans serveur. Le duel en direct demanderait un service en ligne (refusé pour la confidentialité).
 - Nouvelles situations du quotidien (téléphone, vacances, demander de l'aide).
 - Défi chrono pour les phrases du quotidien.
 
