@@ -51,11 +51,17 @@ barres des 7 derniers jours, étoiles et mots maîtrisés par thème, mots à re
 « Envoyer mon bilan » : partage natif (`navigator.share`), sinon copie du texte (`bilanText()`).
 Journal d'activité : `S.log["AAAA-M-J"] = {q, g, xp}` (60 jours gardés), alimenté par `logAct(ok)` et `gain()`.
 
+## Traductions après chaque réponse
+`FR` : traduction française de chaque phrase d'exemple (clé = phrase anglaise à trou, 372 phrases : `SENT`, `TRAPS`, `PHRASAL`, `PTRAPS`).
+**Toute nouvelle phrase d'exemple doit avoir sa traduction dans `FR`.**
+`addFr()` ajoute `q.fr` (liste de lignes) à chaque question de `makeQ` ; pièges, familles, faux amis et pluriels la remplissent eux-mêmes.
+Affichée dans le retour, juste ou faux (`.trad`).
+
 ## Nouveautés
 `CHANGELOG` (en haut du moteur) : liste des versions, la plus récente en premier `{v, d, t, l:[…]}`.
 À l'ouverture, si `S.ver` ≠ dernière version, la fenêtre « Quoi de neuf ? » montre les versions manquées (`checkNews()`).
 Nouvelle utilisatrice : seulement l'aide de bienvenue. Menu « 🆕 Nouveautés » sur l'accueil = tout l'historique.
-**Ajouter une entrée à chaque mise à jour visible.** Version actuelle : 1.6.
+**Ajouter une entrée à chaque mise à jour visible.** Version actuelle : 1.7.
 
 ## Récompense « That's insane, Édouard! »
 Écran plein avec voix et confettis (`addDing` / `flushDing`), réservé aux vrais caps :
