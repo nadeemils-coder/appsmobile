@@ -885,14 +885,19 @@ const BADGES=[
 /* ---------- État ---------- */
 const KEY="englishquest_v2";try{localStorage.removeItem("englishquest_v1")}catch(e){}
 S={xp:0,streak:0,best:0,last:"",stars:{},wrong:{},cards:0,quizzes:0,perfect:0,bestCombo:0,badges:[],box:{},rec:{},ding:[],my:[],hang:0,hangRun:0};
-try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){}
+/* chargement prudent : copie de secours, et jamais d'écrasement d'une sauvegarde illisible */
+let LOAD_OK=true;
+try{const raw=localStorage.getItem(KEY),bak=localStorage.getItem(KEY+"_secours");
+ let d=null;try{d=raw?JSON.parse(raw):null}catch(e){LOAD_OK=false;try{localStorage.setItem(KEY+"_illisible_"+Date.now(),raw)}catch(_){} }
+ if((!d||!d.xp)&&bak){try{const b=JSON.parse(bak);if(b&&b.xp>((d&&d.xp)||0)){d=b;LOAD_OK=true}}catch(e){}}
+ if(d)Object.assign(S,d)}catch(e){}
 S.box=S.box||{};S.rec=S.rec||{};S.ding=S.ding||[];S.my=S.my||[];T_MY.data[0]=S.my;
 /* situations et phrases ajoutées par l'utilisatrice */
 S.sit=S.sit||[];S.extra=S.extra||{};
 T_SIT.forEach(T=>{T.base=T.data[0];T.data[0]=T.base.concat(S.extra[T.id]||[])});
 const mkSit=c=>{const T={id:"c_"+c.id,kind:"phrases",name:c.name,icon:c.icon||"⭐",data:[c.items],unit:"phrases",lv:["Toutes les phrases"],parent:"phrases",custom:c};ALL.push(T);SITS.push(T);return T};
 S.sit.forEach(mkSit);
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);localStorage.setItem(KEY+"_secours",j)}catch(e){}};
 const $=i=>document.getElementById(i),app=$("app");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};

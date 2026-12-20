@@ -19,6 +19,8 @@ Le manifeste et le service worker ne sont activés que sur `*.github.io` (et `lo
 - Polices du téléphone uniquement (`--fd`, `--fb`). Aucun appel réseau extérieur.
 - Réponses à variantes (`got/gotten`, `learnt/learned`) : `okVar()` accepte une variante, ou plusieurs séparées par `/`, `,`, `ou`, `or`. L'affichage utilise `fmt()` (« got ou gotten »).
 - Voix : `say()` utilise `AndroidTTS` (ancien projet APK) sinon `speechSynthesis` en `en-GB`.
+- Sauvegarde doublée : `save()` écrit aussi `englishquest_v2_secours`. Au chargement, si la sauvegarde principale est vide ou illisible, la copie de secours est reprise ; une sauvegarde illisible est mise de côté, jamais écrasée.
+- **Attention** : l'aperçu dans Claude (lien claude.ai) et l'adresse GitHub ont chacun leur propre sauvegarde ; seule l'adresse GitHub compte pour l'élève.
 - Progression dans `localStorage`, clé `englishquest_v2`. **Ne jamais changer la clé** sans le demander :
   ça remet la progression à zéro (on l'a fait une fois volontairement, v1 → v2).
 
